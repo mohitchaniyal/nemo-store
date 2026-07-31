@@ -20,13 +20,20 @@ async def write_static_files(
     gdrive: GoogleDriveService,
 ):
     if file["mimeType"] != "application/vnd.google-apps.folder":
-        data = await gdrive.download(file["id"])
+        data, extension = await gdrive.download(file["id"], mime_type=file["mimeType"])
 
-        file_path = path / file["name"]
+        if data is None:
+            # Unsupported Workspace type — skip
+            return
+
+        # For exported Workspace files (e.g. Sheets → .csv), append the extension
+        filename = file["name"] + extension if extension else file["name"]
+        file_path = path / filename
 
         with open(file_path, "wb") as f:
             f.write(data)
 
+        print(f"[gdrive] Saved: {file_path}")
         return
 
     folder_path = path / file["name"]

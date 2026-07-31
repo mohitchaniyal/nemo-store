@@ -44,21 +44,6 @@ const Header = () => {
       <div className="bg-brand-500 text-white text-xs text-center py-2 font-medium">
         Inaguration Sale 40%off on all products
       </div>
-
-      {/* Tabs */}
-      <div className="flex border-b border-gray-200 text-sm font-medium">
-        <button className="flex-1 py-3 text-center border-b-2 border-brand-500 text-black">
-          New Arrival
-        </button>
-        <div className="w-[1px] h-4 bg-gray-300 my-auto"></div>
-        <button className="flex-1 py-3 text-center text-gray-600">
-          Trending
-        </button>
-        {/* <div className="w-[1px] h-4 bg-gray-300 my-auto"></div>
-        <button className="flex-1 py-3 text-center text-gray-600">
-          SNEAKERS
-        </button> */}
-      </div>
     </header>
   );
 };

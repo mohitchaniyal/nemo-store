@@ -13,3 +13,8 @@
   --color-brand-800: #903A17;
   --color-brand-900: #742F13;
 }
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

@@ -7,8 +7,9 @@ sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 from ecommerce.core.database import get_async_session
 from ecommerce.core.config import get_settings
-
+import pandas as pd
 settings = get_settings()
+
 
 
 
@@ -16,6 +17,7 @@ async def main():
     async for session in get_async_session():
         await create_admin_user(session)
         await create_categories(session)
+        await create_banners(session)
 
 
 async def create_admin_user(session):
@@ -194,6 +196,23 @@ async def create_categories(session):
         session.add(product_model)
     await session.commit()
 
+async def create_banners(session):
+    from ecommerce.apps.catalog.services import BannerService
+    from ecommerce.apps.catalog.schemas import BannerCreate
+    df = pd.read_csv("src/ecommerce/static/Mapings/mappings.csv")
+    for index, row in df.iterrows():
+        banner = await BannerService.create_banner(
+            session=session,
+            data=BannerCreate( 
+                title=row["title"],
+                screen=row["screen"],
+                image_path=row["image_path"],
+                sort_order=row["sort_order"],
+            ),
+        )
+        session.add(banner)
+    await session.commit()
+    
 
 if __name__ == "__main__":
 

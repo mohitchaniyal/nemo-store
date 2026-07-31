@@ -52,3 +52,11 @@ class Products(BaseModel, table=True):
 class ProductImages(BaseModel, table=True):
     title: TITLE_CONSTRAINT
     slug: str = Field(unique=True, index=True)
+
+class Banners(BaseModel,table=True):
+    title: TITLE_CONSTRAINT
+    slug: str = Field(unique=True,index=True)
+    screen: str
+    image_path: str
+    sort_order: int
+    

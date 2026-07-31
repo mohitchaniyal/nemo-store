@@ -56,3 +56,25 @@ class ProductRead(ProductBase):
     id: int
     slug: str
     is_active: bool
+
+
+class BannerBase(BaseModel):
+    title: TITLE_CONSTRAINT
+    screen: str
+    image_path: str
+    sort_order: int
+
+class BannerCreate(BannerBase):
+    pass
+
+class BannerUpdate(BaseModel):
+    title: TITLE_CONSTRAINT | None = None
+    screen: str | None = None
+    image_path: str | None = None
+    sort_order: int | None = None
+    is_active: bool | None = None
+
+class BannerRead(BannerBase):
+    id: int
+    slug: str
+    is_active: bool

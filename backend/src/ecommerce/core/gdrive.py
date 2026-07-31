@@ -16,6 +16,26 @@ from googleapiclient.http import (
 class GoogleDriveService:
     SCOPES = ["https://www.googleapis.com/auth/drive"]
 
+    # Maps Google Workspace MIME type → (export MIME type, file extension)
+    EXPORT_MAP: dict[str, tuple[str, str]] = {
+        "application/vnd.google-apps.spreadsheet": (
+            "text/csv",
+            ".csv",
+        ),
+        "application/vnd.google-apps.document": (
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".docx",
+        ),
+        "application/vnd.google-apps.presentation": (
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            ".pptx",
+        ),
+        "application/vnd.google-apps.drawing": (
+            "image/png",
+            ".png",
+        ),
+    }
+
     def __init__(self, credentials: str):
         creds_dict = json.loads(credentials)
         credentials_obj = service_account.Credentials.from_service_account_info(
@@ -121,7 +141,43 @@ class GoogleDriveService:
     # Download
     # ---------------------------------------------------------
 
-    async def download(self, file_id: str) -> bytes:
+    async def export(self, file_id: str, mime_type: str) -> bytes:
+        """Export a Google Workspace file to a binary format (e.g. Sheets → CSV)."""
+        request = self.service.files().export_media(
+            fileId=file_id,
+            mimeType=mime_type,
+        )
+        fh = io.BytesIO()
+        downloader = MediaIoBaseDownload(fh, request)
+
+        def _export_sync():
+            done = False
+            while not done:
+                _, done = downloader.next_chunk()
+            return fh.getvalue()
+
+        return await asyncio.to_thread(_export_sync)
+
+    async def download(self, file_id: str, mime_type: str | None = None) -> tuple[bytes, str] | tuple[None, None]:
+        """Download a file from Google Drive.
+
+        For native Google Workspace files (Sheets, Docs, etc.) the file is
+        exported to a real binary format automatically.
+
+        Returns:
+            (bytes, extension) on success, e.g. (b'...', '.csv')
+            (None, None) if the type is not supported for export.
+        """
+        if mime_type and mime_type in self.EXPORT_MAP:
+            export_mime, extension = self.EXPORT_MAP[mime_type]
+            print(f"[gdrive] Exporting Workspace file as {extension} ({mime_type}): {file_id}")
+            data = await self.export(file_id, export_mime)
+            return data, extension
+
+        if mime_type and mime_type.startswith("application/vnd.google-apps."):
+            print(f"[gdrive] Skipping unsupported Workspace file ({mime_type}): {file_id}")
+            return None, None
+
         request = self.service.files().get_media(fileId=file_id)
         fh = io.BytesIO()
         downloader = MediaIoBaseDownload(fh, request)
@@ -132,7 +188,8 @@ class GoogleDriveService:
                 _, done = downloader.next_chunk()
             return fh.getvalue()
 
-        return await asyncio.to_thread(_download_sync)
+        data = await asyncio.to_thread(_download_sync)
+        return data, ""
 
     # ---------------------------------------------------------
     # Delete

@@ -13,6 +13,7 @@ dependencies = [
     "fastapi[standard]>=0.139.2",
     "google-api-python-client>=2.198.0",
     "google-auth>=2.56.2",
+    "pandas>=3.0.5",
     "phonenumbers>=9.0.34",
     "psycopg[binary]>=3.3.4",
     "pwdlib[argon2]>=0.3.0",

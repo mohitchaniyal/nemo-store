@@ -5,9 +5,10 @@ from ecommerce.common.enums import Role
 
 from .schemas import (
     CategoryCreate, CategoryUpdate, CategoryRead,
-    ProductCreate, ProductUpdate, ProductRead
+    ProductCreate, ProductUpdate, ProductRead,
+    BannerCreate, BannerUpdate, BannerRead
 )
-from .services import CategoryService, ProductService
+from .services import CategoryService, ProductService, BannerService
 
 catalog_router = APIRouter()
 
@@ -67,3 +68,26 @@ async def update_product(product_id: int, data: ProductUpdate, session: AsyncSes
 @catalog_router.delete("/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_admin)])
 async def delete_product(product_id: int, session: AsyncSessionDep):
     await ProductService.delete_product(session, product_id)
+
+
+# --- Banners ---
+
+@catalog_router.post("/banners/", response_model=BannerRead, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin)])
+async def create_banner(data: BannerCreate, session: AsyncSessionDep):
+    return await BannerService.create_banner(session, data)
+
+@catalog_router.get("/banners/", response_model=list[BannerRead])
+async def get_banners(session: AsyncSessionDep):
+    return await BannerService.get_banners(session)
+
+@catalog_router.get("/banners/{banner_id}", response_model=BannerRead)
+async def get_banner(banner_id: int, session: AsyncSessionDep):
+    return await BannerService.get_banner(session, banner_id)
+
+@catalog_router.patch("/banners/{banner_id}", response_model=BannerRead, dependencies=[Depends(require_admin)])
+async def update_banner(banner_id: int, data: BannerUpdate, session: AsyncSessionDep):
+    return await BannerService.update_banner(session, banner_id, data)
+
+@catalog_router.delete("/banners/{banner_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_admin)])
+async def delete_banner(banner_id: int, session: AsyncSessionDep):
+    await BannerService.delete_banner(session, banner_id)
