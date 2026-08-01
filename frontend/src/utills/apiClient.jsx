@@ -1,34 +1,65 @@
 import axios from "axios";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ;
+/**
+ * API / static origin when frontend is served by FastAPI (same host):
+ * leave VITE_API_BASE_URL empty so relative /api and /static are used.
+ *
+ * Local Vite-only dev (npm run dev): empty env + Vite proxy, OR set
+ * VITE_API_BASE_URL=http://localhost:8000
+ */
+export function getApiBaseUrl() {
+  const env = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/$/, "");
+  if (env) return env;
+  // Same-origin (FastAPI serves SPA + API) or Vite proxy
+  if (typeof window !== "undefined") return "";
+  return "";
+}
 
-// Create Axios instance
+const BASE_URL = getApiBaseUrl();
+
 const api = axios.create({
-  baseURL: BASE_URL,
-  timeout: 10000, // 10 seconds
-  withCredentials: true, // include cookies if auth uses them
+  // In Vite we proxy /api; leave base empty in browser when using relative paths
+  // Prefer relative URLs when BASE matches page origin or when using proxy with empty env
+  baseURL: "",
+  timeout: 60000,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-// Inject Token into every request (if exists)
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("access_token");
     if (token) config.headers.Authorization = `Bearer ${token}`;
+    // Let browser set multipart boundary
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
+    }
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// 🔹 Global Error Handling
+function extractErrorMessage(data) {
+  if (!data) return "Request failed";
+  if (typeof data === "string") return data;
+  if (typeof data.detail === "string") return data.detail;
+  if (Array.isArray(data.detail)) {
+    return data.detail.map((e) => e.msg || JSON.stringify(e)).join(", ");
+  }
+  if (data.message) return data.message;
+  try {
+    return JSON.stringify(data);
+  } catch {
+    return "Request failed";
+  }
+}
+
 api.interceptors.response.use(
-  (response) => response.data, // automatically unwrap data
+  (response) => response.data,
   (error) => {
     if (!error.response) {
-      console.error("Network Error:", error);
-      // normalize to an Error with a safe message
       return Promise.reject(new Error("Network error — server unreachable"));
     }
 
@@ -36,42 +67,38 @@ api.interceptors.response.use(
 
     if (status === 401) {
       localStorage.removeItem("access_token");
-      console.warn("Unauthorized — redirect to login");
+      localStorage.removeItem("user");
     }
 
-    // Normalize server error payloads to an Error with a string message.
-    let message = "Request failed";
-    if (data) {
-      if (typeof data === 'string') message = data;
-      else if (data?.message) message = data.message;
-      else try {
-        message = JSON.stringify(data);
-      } catch (e) {
-        message = String(data);
-      }
-    } else if (error.message) {
-      message = error.message;
-    }
-
-    return Promise.reject(new Error(message));
+    return Promise.reject(new Error(extractErrorMessage(data)));
   }
 );
 
 export const apiClient = {
-  get: (endpoint, params = {}, headers = {}) =>
-    api.get(endpoint, { params, headers }),
-
-  post: (endpoint, body = {}, headers = {}) =>
-    api.post(endpoint, body, { headers }),
-
-  put: (endpoint, body = {}, headers = {}) =>
-    api.put(endpoint, body, { headers }),
-
-  patch: (endpoint, body = {}, headers = {}) =>
-    api.patch(endpoint, body, { headers }),
-
-  delete: (endpoint, headers = {}) =>
-    api.delete(endpoint, { headers }),
+  get: (endpoint, params = {}) => api.get(endpoint, { params }),
+  post: (endpoint, body = {}, config = {}) => api.post(endpoint, body, config),
+  put: (endpoint, body = {}, config = {}) => api.put(endpoint, body, config),
+  patch: (endpoint, body = {}, config = {}) => api.patch(endpoint, body, config),
+  delete: (endpoint, config = {}) => api.delete(endpoint, config),
 };
 
-export const getImageUrl = (url)=>(BASE_URL+url)
+/** Resolve stored image paths (/static/...) to a browser-usable URL. */
+export const getImageUrl = (url) => {
+  if (!url) return "";
+  if (/^https?:\/\//i.test(url) || url.startsWith("data:") || url.startsWith("blob:")) {
+    return url;
+  }
+  const path = url.startsWith("/") ? url : `/${url}`;
+  const apiOrigin = getApiBaseUrl();
+  // Relative path when API is same-origin / proxied (local Vite + production FastAPI)
+  if (!apiOrigin) return path;
+  return `${apiOrigin}${path}`;
+};
+
+export async function uploadImage(file) {
+  const form = new FormData();
+  form.append("file", file);
+  return apiClient.post("/api/admin/upload-image", form);
+}
+
+export default apiClient;

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getImageUrl } from '../utills/apiClient';
 
 /**
  * ProductCard
@@ -57,7 +58,7 @@ const ProductCard = ({
       <div style={styles.imageWrap}>
         {product.image_path && !imageError ? (
           <img
-            src={product.image_path}
+            src={getImageUrl(product.image_path)}
             alt={product.title}
             onError={() => setImageError(true)}
             style={styles.image}

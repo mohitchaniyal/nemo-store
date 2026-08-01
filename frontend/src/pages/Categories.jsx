@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getImageUrl } from '../utills/apiClient';
 
 const Categories = () => {
   const [categories, setCategories] = useState([]);
@@ -73,7 +75,9 @@ const Categories = () => {
         ) : (
           <div style={gridStyle}>
             {categories.map((cat, idx) => (
-              <CategoryCard key={cat.id} category={cat} idx={idx} />
+              <Link key={cat.id} to={`/categories/${cat.id}`} style={{ textDecoration: 'none' }}>
+                <CategoryCard category={cat} idx={idx} />
+              </Link>
             ))}
           </div>
         )}
@@ -119,7 +123,7 @@ const CategoryCard = ({ category, idx }) => {
       {/* Image fills the card */}
       {category.image_path ? (
         <img
-          src={category.image_path}
+          src={getImageUrl(category.image_path)}
           alt={category.title}
           style={{
             position: 'absolute',

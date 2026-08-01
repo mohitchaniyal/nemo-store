@@ -1,0 +1,151 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { ordersApi } from "../services/commerceService";
+
+const STATUS_COLORS = {
+  Placed: "bg-blue-100 text-blue-700",
+  Confirmed: "bg-indigo-100 text-indigo-700",
+  Dispatched: "bg-purple-100 text-purple-700",
+  Canceled: "bg-red-100 text-red-700",
+  "Out for delivery": "bg-amber-100 text-amber-700",
+  Delivered: "bg-green-100 text-green-700",
+};
+
+export default function Orders() {
+  const navigate = useNavigate();
+  const { isAuthenticated, loading: authLoading } = useAuth();
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await ordersApi.list();
+      setOrders(data);
+    } catch (err) {
+      setError(err.message || "Failed to load orders");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!isAuthenticated) {
+      setLoading(false);
+      return;
+    }
+    load();
+  }, [isAuthenticated, authLoading]);
+
+  const handleCancel = async (id) => {
+    if (!confirm("Cancel this order?")) return;
+    try {
+      await ordersApi.cancel(id);
+      await load();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  if (authLoading || loading) {
+    return (
+      <div className="flex justify-center py-20">
+        <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="text-center py-16 px-4">
+        <h1 className="text-xl font-bold text-gray-900 mb-2">My Orders</h1>
+        <p className="text-gray-500 mb-6">Login to view your order history</p>
+        <button
+          onClick={() => navigate("/login", { state: { from: "/orders" } })}
+          className="px-6 py-2.5 rounded-xl bg-brand-500 text-white font-semibold"
+        >
+          Login
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-gray-50 min-h-screen pb-8">
+      <div className="bg-white px-4 py-5 border-b border-gray-100">
+        <h1 className="text-xl font-bold text-gray-900">My Orders</h1>
+        <p className="text-sm text-gray-500 mt-1">{orders.length} order{orders.length !== 1 ? "s" : ""}</p>
+      </div>
+
+      {error && (
+        <div className="m-4 bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>
+      )}
+
+      {orders.length === 0 ? (
+        <div className="text-center py-16 px-4">
+          <p className="text-gray-400 mb-4">No orders yet</p>
+          <Link to="/" className="text-brand-600 font-medium hover:underline">
+            Start shopping
+          </Link>
+        </div>
+      ) : (
+        <div className="p-4 space-y-3">
+          {orders.map((order) => (
+            <div key={order.id} className="bg-white rounded-xl border border-gray-100 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-gray-900">Order #{order.id}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">
+                    {new Date(order.created_at).toLocaleString()}
+                  </p>
+                </div>
+                <span
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                    STATUS_COLORS[order.status] || "bg-gray-100 text-gray-600"
+                  }`}
+                >
+                  {order.status}
+                </span>
+              </div>
+
+              <div className="mt-3 space-y-1">
+                {order.items.map((item) => (
+                  <div key={item.id} className="flex justify-between text-sm">
+                    <span className="text-gray-700">
+                      {item.product_title} × {item.quantity}
+                    </span>
+                    <span className="text-gray-900 font-medium">
+                      ₹{(Number(item.unit_price) * item.quantity).toFixed(0)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
+                <span className="text-sm font-bold text-gray-900">
+                  Total ₹{Number(order.total_amount).toFixed(0)}
+                </span>
+                {(order.status === "Placed" || order.status === "Confirmed") && (
+                  <button
+                    onClick={() => handleCancel(order.id)}
+                    className="text-xs text-red-500 hover:underline"
+                  >
+                    Cancel order
+                  </button>
+                )}
+              </div>
+
+              {order.shipping_address && (
+                <p className="text-xs text-gray-400 mt-2">Ship to: {order.shipping_address}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
+import { useCommerce } from '../context/CommerceContext';
+import { useAuth } from '../context/AuthContext';
+import { getImageUrl } from '../utills/apiClient';
 
 // --- Banner Carousel Component ---
 const BannerCarousel = () => {
@@ -64,7 +68,7 @@ const BannerCarousel = () => {
           }}
         >
           <img
-            src={banner.image_path}
+            src={getImageUrl(banner.image_path)}
             alt={banner.title}
             style={{
               width: '100%',
@@ -133,7 +137,9 @@ const Home = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [wishlist, setWishlist] = useState(new Set());
+  const { addToCart, toggleWishlist, isWishlisted } = useCommerce();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -152,24 +158,27 @@ const Home = () => {
     fetchData();
   }, []);
 
-  // ── Handler stubs — wire to real endpoints later ──
   const handleAddToCart = (product) => {
-    // TODO: POST /api/cart/add  { product_id: product.id, quantity: 1 }
-    console.log('[Cart] add', product.id);
+    addToCart(product);
   };
 
   const handleBuyNow = (product) => {
-    // TODO: navigate to checkout with product
-    console.log('[BuyNow]', product.id);
+    addToCart(product);
+    navigate('/cart');
   };
 
-  const handleWishlist = (product) => {
-    // TODO: POST /api/wishlist/toggle  { product_id: product.id }
-    setWishlist((prev) => {
-      const next = new Set(prev);
-      next.has(product.id) ? next.delete(product.id) : next.add(product.id);
-      return next;
-    });
+  const handleWishlist = async (product) => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: '/' } });
+      return;
+    }
+    try {
+      await toggleWishlist(product.id);
+    } catch (err) {
+      if (err.message === 'LOGIN_REQUIRED') {
+        navigate('/login', { state: { from: '/' } });
+      }
+    }
   };
 
   return (
@@ -201,14 +210,18 @@ const Home = () => {
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
                 {products.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    isWishlisted={wishlist.has(product.id)}
-                    onAddToCart={handleAddToCart}
-                    onBuyNow={handleBuyNow}
-                    onWishlist={handleWishlist}
-                  />
+                  <Link key={product.id} to={`/products/${product.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                    <ProductCard
+                      product={{
+                        ...product,
+                        image_path: product.primary_image || product.image_path,
+                      }}
+                      isWishlisted={isWishlisted(product.id)}
+                      onAddToCart={handleAddToCart}
+                      onBuyNow={handleBuyNow}
+                      onWishlist={handleWishlist}
+                    />
+                  </Link>
                 ))}
               </div>
             )}
