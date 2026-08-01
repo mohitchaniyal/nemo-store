@@ -1,6 +1,8 @@
 from pydantic import BaseModel, EmailStr
 from pydantic_extra_types.phone_numbers import PhoneNumber
 
+from ecommerce.common.enums import Role
+
 from .models import (
     NAME_CONSTRAINT,
     PASSWORD_CONSTRAINT,
@@ -24,6 +26,7 @@ class UserPostOut(BaseModel):
     username: str
     phone: str
     email: str
+    role: Role
 
 
 class LoginPostIn(BaseModel):

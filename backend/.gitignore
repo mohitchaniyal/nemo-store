@@ -10,5 +10,6 @@ wheels/
 .venv
 .env
 static/
+frontend_dist/
 
 app.db

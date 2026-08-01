@@ -191,6 +191,44 @@ class GoogleDriveService:
         data = await asyncio.to_thread(_download_sync)
         return data, ""
 
+    async def update_file(
+        self,
+        file_id: str,
+        local_path: str,
+        mime_type: str | None = None,
+    ) -> dict:
+        """Replace the contents of an existing Drive file."""
+        media = MediaFileUpload(
+            local_path,
+            mimetype=mime_type,
+            resumable=True,
+        )
+        request = self.service.files().update(
+            fileId=file_id,
+            media_body=media,
+            fields="id,name,size,mimeType,modifiedTime",
+        )
+        return await asyncio.to_thread(request.execute)
+
+    async def find_file_by_name(
+        self,
+        folder_id: str,
+        filename: str,
+    ) -> dict | None:
+        safe_name = filename.replace("'", "\\'")
+        q = (
+            f"'{folder_id}' in parents and name='{safe_name}' "
+            f"and trashed=false"
+        )
+        request = self.service.files().list(
+            q=q,
+            pageSize=1,
+            fields="files(id,name,size,mimeType)",
+        )
+        response = await asyncio.to_thread(request.execute)
+        files = response.get("files", [])
+        return files[0] if files else None
+
     # ---------------------------------------------------------
     # Delete
     # ---------------------------------------------------------

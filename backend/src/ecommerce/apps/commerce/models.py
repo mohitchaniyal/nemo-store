@@ -1,0 +1,45 @@
+from decimal import Decimal
+from typing import Optional
+
+from sqlmodel import Field, Relationship
+
+from ecommerce.common.base_model import BaseModel
+from ecommerce.common.enums import OrderStatus
+
+
+class CartItem(BaseModel, table=True):
+    __tablename__ = "cart_items"
+
+    user_id: int = Field(foreign_key="users.id", index=True)
+    product_id: int = Field(foreign_key="products.id", index=True)
+    quantity: int = Field(default=1, ge=1)
+
+
+class WishlistItem(BaseModel, table=True):
+    __tablename__ = "wishlist_items"
+
+    user_id: int = Field(foreign_key="users.id", index=True)
+    product_id: int = Field(foreign_key="products.id", index=True)
+
+
+class Order(BaseModel, table=True):
+    __tablename__ = "orders"
+
+    user_id: int = Field(foreign_key="users.id", index=True)
+    status: OrderStatus = Field(default=OrderStatus.PLACED)
+    total_amount: Decimal = Field(default=0)
+    shipping_address: str = Field(default="")
+    phone: str = Field(default="")
+    notes: str = Field(default="")
+    items: list["OrderItem"] = Relationship(back_populates="order")
+
+
+class OrderItem(BaseModel, table=True):
+    __tablename__ = "order_items"
+
+    order_id: int | None = Field(default=None, foreign_key="orders.id")
+    product_id: int = Field(foreign_key="products.id")
+    product_title: str
+    unit_price: Decimal
+    quantity: int = Field(ge=1)
+    order: Optional[Order] = Relationship(back_populates="items")

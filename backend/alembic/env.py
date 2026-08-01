@@ -8,6 +8,7 @@ from alembic import context
 # Import our models so Alembic can see them!
 from ecommerce.apps.account import models
 from ecommerce.apps.catalog import models
+from ecommerce.apps.commerce import models
 from ecommerce.core.config import get_settings
 
 config = context.config

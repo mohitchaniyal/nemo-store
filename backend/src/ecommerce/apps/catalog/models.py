@@ -1,8 +1,8 @@
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import StringConstraints
-from sqlmodel import Field, ForeignKey, Relationship
+from sqlmodel import Field, Relationship
 
 from ecommerce.common.base_model import BaseModel
 
@@ -17,18 +17,7 @@ class Categories(BaseModel, table=True):
     slug: str = Field(unique=True, index=True)
     sort_order: int
     image_path: str
-    # subcategories: list[SubCategories] = Relationship(back_populates="category")
-    products: list[Products] = Relationship(back_populates="category")
-
-
-# class SubCategories(BaseModel, table=True):
-#     title: TITLE_CONSTRAINT
-#     slug: str = Field(unique=True, index=True)
-#     sort_order: int
-#     image_path: str
-#     category_id: int | None = Field(default=None, foreign_key="categories.id")
-#     category: Categories | None = Relationship(back_populates="subcategories")
-#     products: list[Products] = Relationship(back_populates="subcategories")
+    products: list["Products"] = Relationship(back_populates="category")
 
 
 class Products(BaseModel, table=True):
@@ -41,22 +30,31 @@ class Products(BaseModel, table=True):
     quantity: int
     is_featured: bool
     category_id: int | None = Field(default=None, foreign_key="categories.id")
-    category: Categories | None = Relationship(back_populates="products")
-
-    # sub_category_id: int | None = Field(
-    #     default=None, foreign_key="subcategories.id"
-    # )
-    # subcategory: SubCategories | None = Relationship(back_populates="products")
+    category: Optional[Categories] = Relationship(back_populates="products")
+    images: list["ProductImages"] = Relationship(back_populates="product")
+    feedbacks: list["ProductFeedback"] = Relationship(back_populates="product")
 
 
 class ProductImages(BaseModel, table=True):
     title: TITLE_CONSTRAINT
     slug: str = Field(unique=True, index=True)
+    image_path: str
+    sort_order: int = Field(default=0)
+    product_id: int | None = Field(default=None, foreign_key="products.id")
+    product: Optional[Products] = Relationship(back_populates="images")
 
-class Banners(BaseModel,table=True):
+
+class ProductFeedback(BaseModel, table=True):
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(min_length=1, max_length=1000)
+    product_id: int | None = Field(default=None, foreign_key="products.id")
+    user_id: int | None = Field(default=None, foreign_key="users.id")
+    product: Optional[Products] = Relationship(back_populates="feedbacks")
+
+
+class Banners(BaseModel, table=True):
     title: TITLE_CONSTRAINT
-    slug: str = Field(unique=True,index=True)
+    slug: str = Field(unique=True, index=True)
     screen: str
     image_path: str
     sort_order: int
-    
