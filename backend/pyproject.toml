@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "mohitchaniyal", email = "chaniyalmohit@gmail.com" }
 ]
-requires-python = "==3.14"
+requires-python = ">=3.13,<3.15"
 dependencies = [
     "alembic>=1.18.5",
     "asyncpg>=0.31.0",
