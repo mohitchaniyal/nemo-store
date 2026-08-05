@@ -27,3 +27,8 @@ export const bannersApi = {
   update: (id, data) => apiClient.patch(`/api/banners/${id}`, data),
   remove: (id) => apiClient.delete(`/api/banners/${id}`),
 };
+
+export const paymentSettingsApi = {
+  get: () => apiClient.get("/api/payment-settings/"),
+  update: (data) => apiClient.put("/api/admin/payment-settings/", data),
+};

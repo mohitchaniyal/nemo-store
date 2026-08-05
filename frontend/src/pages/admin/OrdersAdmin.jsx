@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiClient } from "../../utills/apiClient";
+import { apiClient, getImageUrl } from "../../utills/apiClient";
 
 const ORDER_STATUSES = [
   "Placed",
@@ -158,6 +158,32 @@ export default function OrdersAdmin() {
                   </span>
                 </div>
               </div>
+
+              {order.payment_proof_path && (
+                <div className="mt-3 pt-3 border-t border-gray-50">
+                  <p className="text-xs font-semibold text-gray-700 mb-2">
+                    Payment screenshot
+                  </p>
+                  <a
+                    href={getImageUrl(order.payment_proof_path)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block group"
+                  >
+                    <img
+                      src={getImageUrl(order.payment_proof_path)}
+                      alt={`Payment proof for order #${order.id}`}
+                      className="h-28 w-auto max-w-full rounded-lg border border-gray-200 object-contain bg-gray-50 group-hover:ring-2 group-hover:ring-brand-300 transition"
+                    />
+                    <span className="block text-xs text-brand-600 mt-1.5 hover:underline">
+                      Open full size
+                    </span>
+                  </a>
+                  <p className="text-xs text-gray-400 mt-2">
+                    Review the screenshot, then set status to Confirmed / Dispatched.
+                  </p>
+                </div>
+              )}
             </div>
           ))}
         </div>

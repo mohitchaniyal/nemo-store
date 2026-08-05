@@ -19,6 +19,7 @@ import CategoriesAdmin from './pages/admin/CategoriesAdmin';
 import ProductsAdmin from './pages/admin/ProductsAdmin';
 import BannersAdmin from './pages/admin/BannersAdmin';
 import OrdersAdmin from './pages/admin/OrdersAdmin';
+import PaymentAdmin from './pages/admin/PaymentAdmin';
 import Profile from './pages/Profile';
 
 function App() {
@@ -43,6 +44,7 @@ function App() {
               <Route path="products" element={<ProductsAdmin />} />
               <Route path="banners" element={<BannersAdmin />} />
               <Route path="orders" element={<OrdersAdmin />} />
+              <Route path="payment" element={<PaymentAdmin />} />
             </Route>
 
             <Route element={<Layout />}>

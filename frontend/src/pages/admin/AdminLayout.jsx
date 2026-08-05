@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { NavLink, Outlet, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
@@ -7,6 +7,7 @@ const navItems = [
   { to: "/admin/products", label: "Products" },
   { to: "/admin/banners", label: "Banners" },
   { to: "/admin/orders", label: "Orders" },
+  { to: "/admin/payment", label: "Payment" },
 ];
 
 async function downloadAdminFile(endpoint, fallbackName) {
@@ -40,22 +41,74 @@ async function downloadAdminFile(endpoint, fallbackName) {
   URL.revokeObjectURL(url);
 }
 
+async function uploadDumpFile(file) {
+  const token = localStorage.getItem("access_token");
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch("/api/admin/load-data", {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* ignore */
+  }
+  if (!res.ok) {
+    const message =
+      (typeof data?.detail === "string" && data.detail) ||
+      "Failed to load dump";
+    throw new Error(message);
+  }
+  return data;
+}
+
 export default function AdminLayout() {
   const { user, logout } = useAuth();
-  const [downloading, setDownloading] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const loadInputRef = useRef(null);
 
-  const handleDownload = async (kind) => {
-    setDownloading(kind);
+  const handleDump = async () => {
+    setBusy("dump");
     try {
-      if (kind === "db") {
-        await downloadAdminFile("/api/admin/download-db", "app.db");
-      } else {
-        await downloadAdminFile("/api/admin/download-static", "static-backup.zip");
-      }
+      await downloadAdminFile("/api/admin/dump-data", "ecommerce-dump.zip");
     } catch (err) {
-      alert(err.message || "Download failed");
+      alert(err.message || "Dump failed");
     } finally {
-      setDownloading(null);
+      setBusy(null);
+    }
+  };
+
+  const handleLoadClick = () => {
+    if (
+      !confirm(
+        "Load data will REPLACE the current database and all uploaded images with the dump. Continue?"
+      )
+    ) {
+      return;
+    }
+    loadInputRef.current?.click();
+  };
+
+  const handleLoadFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (loadInputRef.current) loadInputRef.current.value = "";
+    if (!file) return;
+
+    setBusy("load");
+    try {
+      const result = await uploadDumpFile(file);
+      alert(
+        result?.detail ||
+          "Data loaded successfully. Refresh the page if anything looks stale."
+      );
+      window.location.reload();
+    } catch (err) {
+      alert(err.message || "Load failed");
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -87,19 +140,26 @@ export default function AdminLayout() {
           </div>
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
-              onClick={() => handleDownload("db")}
-              disabled={!!downloading}
+              onClick={handleDump}
+              disabled={!!busy}
               className="hidden md:inline text-sm font-medium text-brand-600 hover:text-brand-700 disabled:opacity-50"
             >
-              {downloading === "db" ? "..." : "Download DB"}
+              {busy === "dump" ? "Dumping..." : "Dump data"}
             </button>
             <button
-              onClick={() => handleDownload("static")}
-              disabled={!!downloading}
+              onClick={handleLoadClick}
+              disabled={!!busy}
               className="hidden md:inline text-sm font-medium text-brand-600 hover:text-brand-700 disabled:opacity-50"
             >
-              {downloading === "static" ? "..." : "Download Images"}
+              {busy === "load" ? "Loading..." : "Load data"}
             </button>
+            <input
+              ref={loadInputRef}
+              type="file"
+              accept=".zip,application/zip"
+              className="hidden"
+              onChange={handleLoadFile}
+            />
             <span className="text-sm text-gray-500 hidden lg:inline">
               {user?.firstname} ({user?.role})
             </span>
@@ -129,18 +189,18 @@ export default function AdminLayout() {
             </NavLink>
           ))}
           <button
-            onClick={() => handleDownload("db")}
-            disabled={!!downloading}
+            onClick={handleDump}
+            disabled={!!busy}
             className="px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap text-brand-600 bg-white border disabled:opacity-50"
           >
-            DB
+            {busy === "dump" ? "..." : "Dump"}
           </button>
           <button
-            onClick={() => handleDownload("static")}
-            disabled={!!downloading}
+            onClick={handleLoadClick}
+            disabled={!!busy}
             className="px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap text-brand-600 bg-white border disabled:opacity-50"
           >
-            Images
+            {busy === "load" ? "..." : "Load"}
           </button>
         </nav>
       </header>

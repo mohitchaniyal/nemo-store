@@ -101,4 +101,11 @@ export async function uploadImage(file) {
   return apiClient.post("/api/admin/upload-image", form);
 }
 
+/** Authenticated user upload (payment screenshots, etc.). */
+export async function uploadUserImage(file) {
+  const form = new FormData();
+  form.append("file", file);
+  return apiClient.post("/api/upload-image", form);
+}
+
 export default apiClient;

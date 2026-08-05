@@ -7,7 +7,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from ecommerce.apps.catalog.models import ProductImages, Products
 from ecommerce.apps.account.models import Users
-from ecommerce.apps.commerce.models import CartItem, Order, OrderItem, WishlistItem
+from ecommerce.apps.commerce.models import CartItem, Order, OrderItem, PaymentSettings, WishlistItem
 from ecommerce.apps.commerce.schemas import (
     CartItemIn,
     CartItemOut,
@@ -16,6 +16,8 @@ from ecommerce.apps.commerce.schemas import (
     OrderItemOut,
     OrderOut,
     OrderStatusUpdate,
+    PaymentSettingsOut,
+    PaymentSettingsUpdate,
     WishlistItemOut,
 )
 from ecommerce.common.enums import OrderStatus
@@ -84,6 +86,7 @@ def _order_out(order: Order, username: str | None = None) -> OrderOut:
         shipping_address=order.shipping_address,
         phone=order.phone,
         notes=order.notes,
+        payment_proof_path=order.payment_proof_path or "",
         created_at=order.created_at,
         user_id=order.user_id,
         username=username,
@@ -331,6 +334,13 @@ class OrderService:
                 detail="Cart is empty",
             )
 
+        proof = (data.payment_proof_path or "").strip()
+        if not proof:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Payment screenshot is required",
+            )
+
         order_items: list[OrderItem] = []
         total = Decimal("0")
 
@@ -361,6 +371,7 @@ class OrderService:
             shipping_address=data.shipping_address,
             phone=data.phone,
             notes=data.notes or "",
+            payment_proof_path=proof,
         )
         session.add(order)
         await session.commit()
@@ -485,3 +496,66 @@ class OrderService:
         session.add(order)
         await session.commit()
         return await OrderService.get_order(session, user_id, order_id)
+
+
+DEFAULT_PAYMENT_INSTRUCTIONS = (
+    "Scan the QR / barcode and pay the exact order amount. "
+    "Then upload a screenshot of the payment to complete your order."
+)
+
+
+class PaymentSettingsService:
+    @staticmethod
+    async def get_or_create(session: AsyncSession) -> PaymentSettings:
+        settings = (
+            await session.exec(
+                select(PaymentSettings).where(PaymentSettings.is_deleted == False)
+            )
+        ).first()
+        if settings:
+            return settings
+
+        settings = PaymentSettings(
+            barcode_image_path="",
+            upi_id="",
+            instructions=DEFAULT_PAYMENT_INSTRUCTIONS,
+        )
+        session.add(settings)
+        await session.commit()
+        await session.refresh(settings)
+        return settings
+
+    @staticmethod
+    def _to_out(settings: PaymentSettings) -> PaymentSettingsOut:
+        return PaymentSettingsOut(
+            id=settings.id,
+            barcode_image_path=settings.barcode_image_path or "",
+            upi_id=settings.upi_id or "",
+            instructions=settings.instructions or "",
+        )
+
+    @staticmethod
+    async def get(session: AsyncSession) -> PaymentSettingsOut:
+        settings = await PaymentSettingsService.get_or_create(session)
+        return PaymentSettingsService._to_out(settings)
+
+    @staticmethod
+    async def update(
+        session: AsyncSession, data: PaymentSettingsUpdate
+    ) -> PaymentSettingsOut:
+        settings = await PaymentSettingsService.get_or_create(session)
+        barcode = (data.barcode_image_path or "").strip()
+        if not barcode:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Barcode / QR image is required",
+            )
+        settings.barcode_image_path = barcode
+        settings.upi_id = (data.upi_id or "").strip()
+        settings.instructions = (
+            (data.instructions or "").strip() or DEFAULT_PAYMENT_INSTRUCTIONS
+        )
+        session.add(settings)
+        await session.commit()
+        await session.refresh(settings)
+        return PaymentSettingsService._to_out(settings)

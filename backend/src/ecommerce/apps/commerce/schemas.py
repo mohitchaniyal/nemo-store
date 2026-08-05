@@ -53,6 +53,7 @@ class OrderCreate(BaseModel):
     shipping_address: str = Field(min_length=5, max_length=500)
     phone: str = Field(min_length=8, max_length=20)
     notes: str = Field(default="", max_length=500)
+    payment_proof_path: str = Field(min_length=1, max_length=500)
     # Optional: place order from guest cart payload when syncing at checkout
     items: list[CartItemIn] | None = None
 
@@ -72,6 +73,7 @@ class OrderOut(BaseModel):
     shipping_address: str
     phone: str
     notes: str
+    payment_proof_path: str = ""
     created_at: datetime
     items: list[OrderItemOut] = []
     user_id: int | None = None
@@ -80,3 +82,16 @@ class OrderOut(BaseModel):
 
 class OrderStatusUpdate(BaseModel):
     status: OrderStatus
+
+
+class PaymentSettingsOut(BaseModel):
+    id: int
+    barcode_image_path: str
+    upi_id: str
+    instructions: str
+
+
+class PaymentSettingsUpdate(BaseModel):
+    barcode_image_path: str = Field(min_length=1, max_length=500)
+    upi_id: str = Field(default="", max_length=100)
+    instructions: str = Field(default="", max_length=1000)

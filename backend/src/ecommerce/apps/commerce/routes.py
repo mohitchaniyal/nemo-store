@@ -13,8 +13,10 @@ from .schemas import (
     OrderCreate,
     OrderOut,
     OrderStatusUpdate,
+    PaymentSettingsOut,
+    PaymentSettingsUpdate,
 )
-from .services import CartService, WishlistService, OrderService
+from .services import CartService, WishlistService, OrderService, PaymentSettingsService
 
 commerce_router = APIRouter(tags=["Commerce"])
 
@@ -156,3 +158,21 @@ async def update_order_status(
     order_id: int, data: OrderStatusUpdate, session: AsyncSessionDep
 ):
     return await OrderService.update_status(session, order_id, data)
+
+
+# --- Payment settings (manual barcode / QR) ---
+
+@commerce_router.get("/payment-settings/", response_model=PaymentSettingsOut)
+async def get_payment_settings(session: AsyncSessionDep, user: GetCurrentUserDep):
+    return await PaymentSettingsService.get(session)
+
+
+@commerce_router.put(
+    "/admin/payment-settings/",
+    response_model=PaymentSettingsOut,
+    dependencies=[Depends(require_admin)],
+)
+async def update_payment_settings(
+    data: PaymentSettingsUpdate, session: AsyncSessionDep
+):
+    return await PaymentSettingsService.update(session, data)

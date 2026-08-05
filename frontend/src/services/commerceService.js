@@ -91,3 +91,7 @@ export const ordersApi = {
   updateStatus: (id, status) =>
     apiClient.patch(`/api/orders/${id}/status`, { status }),
 };
+
+export const paymentApi = {
+  getSettings: () => apiClient.get("/api/payment-settings/"),
+};

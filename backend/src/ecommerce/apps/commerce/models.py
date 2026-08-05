@@ -31,6 +31,7 @@ class Order(BaseModel, table=True):
     shipping_address: str = Field(default="")
     phone: str = Field(default="")
     notes: str = Field(default="")
+    payment_proof_path: str = Field(default="")
     items: list["OrderItem"] = Relationship(back_populates="order")
 
 
@@ -43,3 +44,18 @@ class OrderItem(BaseModel, table=True):
     unit_price: Decimal
     quantity: int = Field(ge=1)
     order: Optional[Order] = Relationship(back_populates="items")
+
+
+class PaymentSettings(BaseModel, table=True):
+    """Singleton store payment config (barcode/QR for manual payments)."""
+
+    __tablename__ = "payment_settings"
+
+    barcode_image_path: str = Field(default="")
+    upi_id: str = Field(default="")
+    instructions: str = Field(
+        default=(
+            "Scan the QR / barcode and pay the exact order amount. "
+            "Then upload a screenshot of the payment to complete your order."
+        )
+    )

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ordersApi } from "../services/commerceService";
+import { getImageUrl } from "../utills/apiClient";
 
 const STATUS_COLORS = {
   Placed: "bg-blue-100 text-blue-700",
@@ -141,6 +142,34 @@ export default function Orders() {
 
               {order.shipping_address && (
                 <p className="text-xs text-gray-400 mt-2">Ship to: {order.shipping_address}</p>
+              )}
+
+              {order.payment_proof_path && (
+                <div className="mt-3 pt-3 border-t border-gray-50 flex items-center gap-3">
+                  <a
+                    href={getImageUrl(order.payment_proof_path)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0"
+                  >
+                    <img
+                      src={getImageUrl(order.payment_proof_path)}
+                      alt="Payment proof"
+                      className="h-12 w-12 rounded-lg object-cover border border-gray-200"
+                    />
+                  </a>
+                  <div>
+                    <p className="text-xs font-medium text-gray-700">Payment submitted</p>
+                    <a
+                      href={getImageUrl(order.payment_proof_path)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-brand-600 hover:underline"
+                    >
+                      View screenshot
+                    </a>
+                  </div>
+                </div>
               )}
             </div>
           ))}
