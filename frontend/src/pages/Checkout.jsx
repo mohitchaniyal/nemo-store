@@ -139,166 +139,168 @@ export default function Checkout() {
 
   return (
     <div className="bg-gray-50 min-h-screen pb-8">
-      <div className="bg-white px-4 py-5 border-b border-gray-100">
-        <h1 className="text-xl font-bold text-gray-900">Checkout</h1>
-        <p className="text-sm text-gray-500 mt-1">Total ₹{cartTotal.toFixed(0)}</p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="p-4 space-y-4">
-        {error && (
-          <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-lg">{error}</div>
-        )}
-
-        <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-3">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Shipping address
-            </label>
-            <textarea
-              required
-              minLength={5}
-              rows={3}
-              value={form.shipping_address}
-              onChange={update("shipping_address")}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-              placeholder="House no, street, city, pincode"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-            <input
-              required
-              minLength={8}
-              value={form.phone}
-              onChange={update("phone")}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-              placeholder="+919876543210"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Notes (optional)
-            </label>
-            <input
-              value={form.notes}
-              onChange={update("notes")}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-            />
-          </div>
+      <div className="max-w-3xl mx-auto md:px-6 lg:px-8 md:pt-6">
+        <div className="bg-white px-4 py-5 border-b border-gray-100 md:rounded-t-2xl md:border md:border-gray-100">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900">Checkout</h1>
+          <p className="text-sm text-gray-500 mt-1">Total ₹{cartTotal.toFixed(0)}</p>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-100 p-4">
-          <h2 className="text-sm font-semibold text-gray-900 mb-3">Order summary</h2>
-          <div className="space-y-2">
-            {cart.map((item) => (
-              <div key={item.id || item.product_id} className="flex justify-between text-sm">
-                <span className="text-gray-600">
-                  {item.title} × {item.quantity}
-                </span>
-                <span className="font-medium">
-                  ₹{(Number(item.discounted_price) * item.quantity).toFixed(0)}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="flex justify-between mt-3 pt-3 border-t border-gray-100 font-bold">
-            <span>Total</span>
-            <span>₹{cartTotal.toFixed(0)}</span>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-3">
-          <h2 className="text-sm font-semibold text-gray-900">Pay via barcode / QR</h2>
-
-          {paymentLoading ? (
-            <p className="text-sm text-gray-400">Loading payment details...</p>
-          ) : !barcodeReady ? (
-            <div className="bg-amber-50 text-amber-800 text-sm px-3 py-3 rounded-lg">
-              Payment is not set up yet. Please contact the store or try again later.
-            </div>
-          ) : (
-            <>
-              {paymentSettings.instructions && (
-                <p className="text-sm text-gray-600">{paymentSettings.instructions}</p>
-              )}
-              <div className="rounded-xl bg-gray-50 border border-gray-100 p-4 flex justify-center">
-                <img
-                  src={getImageUrl(paymentSettings.barcode_image_path)}
-                  alt="Payment barcode"
-                  className="max-h-56 w-auto object-contain"
-                />
-              </div>
-              {paymentSettings.upi_id && (
-                <p className="text-sm text-center text-gray-700">
-                  UPI ID:{" "}
-                  <span className="font-semibold text-brand-600 select-all">
-                    {paymentSettings.upi_id}
-                  </span>
-                </p>
-              )}
-              <p className="text-xs text-center text-gray-500">
-                Pay exactly <span className="font-semibold text-gray-800">₹{cartTotal.toFixed(0)}</span>
-              </p>
-            </>
+        <form onSubmit={handleSubmit} className="p-4 space-y-4 md:px-0 md:pt-4 md:pb-0">
+          {error && (
+            <div className="bg-red-50 text-red-700 text-sm px-4 py-3 rounded-lg">{error}</div>
           )}
 
-          <div className="pt-2 border-t border-gray-50 space-y-2">
-            <label className="block text-sm font-medium text-gray-700">
-              Upload payment screenshot <span className="text-red-500">*</span>
-            </label>
-            {paymentProofPath && (
-              <div className="w-full max-w-[180px] rounded-lg overflow-hidden border border-gray-200 bg-gray-50">
-                <img
-                  src={getImageUrl(paymentProofPath)}
-                  alt="Payment proof"
-                  className="w-full h-auto object-contain"
-                />
-              </div>
-            )}
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={!barcodeReady || uploadingProof}
-                onClick={() => proofInputRef.current?.click()}
-                className="px-3 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 disabled:opacity-60 text-white text-sm font-medium"
-              >
-                {uploadingProof
-                  ? "Uploading..."
-                  : paymentProofPath
-                    ? "Replace screenshot"
-                    : "Upload screenshot"}
-              </button>
-              {paymentProofPath && (
-                <button
-                  type="button"
-                  onClick={() => setPaymentProofPath("")}
-                  className="text-xs text-red-500 hover:underline"
-                >
-                  Clear
-                </button>
-              )}
-              <input
-                ref={proofInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleProofUpload}
+          <div className="bg-white rounded-xl border border-gray-100 p-4 md:p-6 space-y-3">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Shipping address
+              </label>
+              <textarea
+                required
+                minLength={5}
+                rows={3}
+                value={form.shipping_address}
+                onChange={update("shipping_address")}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                placeholder="House no, street, city, pincode"
               />
             </div>
-            <p className="text-xs text-gray-400">
-              After paying, upload a clear screenshot. We will verify it and then dispatch your order.
-            </p>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+              <input
+                required
+                minLength={8}
+                value={form.phone}
+                onChange={update("phone")}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                placeholder="+919876543210"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Notes (optional)
+              </label>
+              <input
+                value={form.notes}
+                onChange={update("notes")}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </div>
           </div>
-        </div>
 
-        <button
-          type="submit"
-          disabled={submitting || !barcodeReady || !paymentProofPath || uploadingProof}
-          className="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 disabled:opacity-60 text-white font-semibold"
-        >
-          {submitting ? "Placing order..." : "Place Order"}
-        </button>
-      </form>
+          <div className="bg-white rounded-xl border border-gray-100 p-4 md:p-6">
+            <h2 className="text-sm font-semibold text-gray-900 mb-3">Order summary</h2>
+            <div className="space-y-2">
+              {cart.map((item) => (
+                <div key={item.id || item.product_id} className="flex justify-between text-sm">
+                  <span className="text-gray-600">
+                    {item.title} × {item.quantity}
+                  </span>
+                  <span className="font-medium">
+                    ₹{(Number(item.discounted_price) * item.quantity).toFixed(0)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-between mt-3 pt-3 border-t border-gray-100 font-bold">
+              <span>Total</span>
+              <span>₹{cartTotal.toFixed(0)}</span>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-100 p-4 md:p-6 space-y-3">
+            <h2 className="text-sm font-semibold text-gray-900">Pay via barcode / QR</h2>
+
+            {paymentLoading ? (
+              <p className="text-sm text-gray-400">Loading payment details...</p>
+            ) : !barcodeReady ? (
+              <div className="bg-amber-50 text-amber-800 text-sm px-3 py-3 rounded-lg">
+                Payment is not set up yet. Please contact the store or try again later.
+              </div>
+            ) : (
+              <>
+                {paymentSettings.instructions && (
+                  <p className="text-sm text-gray-600">{paymentSettings.instructions}</p>
+                )}
+                <div className="rounded-xl bg-gray-50 border border-gray-100 p-4 flex justify-center">
+                  <img
+                    src={getImageUrl(paymentSettings.barcode_image_path)}
+                    alt="Payment barcode"
+                    className="max-h-56 w-auto object-contain"
+                  />
+                </div>
+                {paymentSettings.upi_id && (
+                  <p className="text-sm text-center text-gray-700">
+                    UPI ID:{" "}
+                    <span className="font-semibold text-brand-600 select-all">
+                      {paymentSettings.upi_id}
+                    </span>
+                  </p>
+                )}
+                <p className="text-xs text-center text-gray-500">
+                  Pay exactly <span className="font-semibold text-gray-800">₹{cartTotal.toFixed(0)}</span>
+                </p>
+              </>
+            )}
+
+            <div className="pt-2 border-t border-gray-50 space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Upload payment screenshot <span className="text-red-500">*</span>
+              </label>
+              {paymentProofPath && (
+                <div className="w-full max-w-[180px] rounded-lg overflow-hidden border border-gray-200 bg-gray-50">
+                  <img
+                    src={getImageUrl(paymentProofPath)}
+                    alt="Payment proof"
+                    className="w-full h-auto object-contain"
+                  />
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!barcodeReady || uploadingProof}
+                  onClick={() => proofInputRef.current?.click()}
+                  className="px-3 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 disabled:opacity-60 text-white text-sm font-medium"
+                >
+                  {uploadingProof
+                    ? "Uploading..."
+                    : paymentProofPath
+                      ? "Replace screenshot"
+                      : "Upload screenshot"}
+                </button>
+                {paymentProofPath && (
+                  <button
+                    type="button"
+                    onClick={() => setPaymentProofPath("")}
+                    className="text-xs text-red-500 hover:underline"
+                  >
+                    Clear
+                  </button>
+                )}
+                <input
+                  ref={proofInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleProofUpload}
+                />
+              </div>
+              <p className="text-xs text-gray-400">
+                After paying, upload a clear screenshot. We will verify it and then dispatch your order.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting || !barcodeReady || !paymentProofPath || uploadingProof}
+            className="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 disabled:opacity-60 text-white font-semibold md:max-w-xs"
+          >
+            {submitting ? "Placing order..." : "Place Order"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

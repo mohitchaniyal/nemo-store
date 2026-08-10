@@ -47,39 +47,43 @@ export default function CategoryDetail() {
 
   return (
     <div className="bg-gray-50 min-h-screen pb-8">
-      <div className="bg-white px-4 py-5 border-b border-gray-100">
-        <Link to="/categories" className="text-sm text-brand-600 hover:underline">
-          ← All categories
-        </Link>
-        <h1 className="text-xl font-bold text-gray-900 mt-2">
-          {category?.title || "Category"}
-        </h1>
-        <p className="text-sm text-gray-500 mt-1">{products.length} products</p>
+      <div className="bg-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-5 md:py-7">
+          <Link to="/categories" className="text-sm text-brand-600 hover:underline">
+            ← All categories
+          </Link>
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900 mt-2">
+            {category?.title || "Category"}
+          </h1>
+          <p className="text-sm text-gray-500 mt-1">{products.length} products</p>
+        </div>
       </div>
 
-      {error && (
-        <div className="m-4 bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>
-      )}
+      <div className="max-w-7xl mx-auto">
+        {error && (
+          <div className="m-4 bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>
+        )}
 
-      {products.length === 0 ? (
-        <p className="text-center text-gray-400 py-16">No products in this category</p>
-      ) : (
-        <div className="grid grid-cols-2 gap-3 p-4">
-          {products.map((product) => (
-            <Link key={product.id} to={`/products/${product.id}`} className="block">
-              <ProductCard
-                product={{
-                  ...product,
-                  image_path: product.primary_image || product.image_path,
-                }}
-                isWishlisted={isWishlisted(product.id)}
-                onAddToCart={() => addToCart(product)}
-                onWishlist={() => handleWishlist(product)}
-              />
-            </Link>
-          ))}
-        </div>
-      )}
+        {products.length === 0 ? (
+          <p className="text-center text-gray-400 py-16">No products in this category</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5 p-4 md:px-6 lg:px-8">
+            {products.map((product) => (
+              <Link key={product.id} to={`/products/${product.id}`} className="block">
+                <ProductCard
+                  product={{
+                    ...product,
+                    image_path: product.primary_image || product.image_path,
+                  }}
+                  isWishlisted={isWishlisted(product.id)}
+                  onAddToCart={() => addToCart(product)}
+                  onWishlist={() => handleWishlist(product)}
+                />
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

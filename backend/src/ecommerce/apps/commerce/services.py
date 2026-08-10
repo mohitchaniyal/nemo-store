@@ -7,7 +7,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from ecommerce.apps.catalog.models import ProductImages, Products
 from ecommerce.apps.account.models import Users
-from ecommerce.apps.commerce.models import CartItem, Order, OrderItem, PaymentSettings, WishlistItem
+from ecommerce.apps.commerce.models import CartItem, Order, OrderItem, PaymentSettings, SiteSettings, WishlistItem
 from ecommerce.apps.commerce.schemas import (
     CartItemIn,
     CartItemOut,
@@ -18,6 +18,8 @@ from ecommerce.apps.commerce.schemas import (
     OrderStatusUpdate,
     PaymentSettingsOut,
     PaymentSettingsUpdate,
+    SiteSettingsOut,
+    SiteSettingsUpdate,
     WishlistItemOut,
 )
 from ecommerce.common.enums import OrderStatus
@@ -503,6 +505,8 @@ DEFAULT_PAYMENT_INSTRUCTIONS = (
     "Then upload a screenshot of the payment to complete your order."
 )
 
+DEFAULT_ANNOUNCEMENT_TEXT = "Inauguration Sale – 40% Off on All Products"
+
 
 class PaymentSettingsService:
     @staticmethod
@@ -559,3 +563,50 @@ class PaymentSettingsService:
         await session.commit()
         await session.refresh(settings)
         return PaymentSettingsService._to_out(settings)
+
+
+class SiteSettingsService:
+    @staticmethod
+    async def get_or_create(session: AsyncSession) -> SiteSettings:
+        settings = (
+            await session.exec(
+                select(SiteSettings).where(SiteSettings.is_deleted == False)
+            )
+        ).first()
+        if settings:
+            return settings
+
+        settings = SiteSettings(
+            announcement_text=DEFAULT_ANNOUNCEMENT_TEXT,
+            announcement_enabled=True,
+        )
+        session.add(settings)
+        await session.commit()
+        await session.refresh(settings)
+        return settings
+
+    @staticmethod
+    def _to_out(settings: SiteSettings) -> SiteSettingsOut:
+        return SiteSettingsOut(
+            id=settings.id,
+            announcement_text=settings.announcement_text or "",
+            announcement_enabled=bool(settings.announcement_enabled),
+        )
+
+    @staticmethod
+    async def get(session: AsyncSession) -> SiteSettingsOut:
+        settings = await SiteSettingsService.get_or_create(session)
+        return SiteSettingsService._to_out(settings)
+
+    @staticmethod
+    async def update(
+        session: AsyncSession, data: SiteSettingsUpdate
+    ) -> SiteSettingsOut:
+        settings = await SiteSettingsService.get_or_create(session)
+        text = (data.announcement_text or "").strip()
+        settings.announcement_text = text or DEFAULT_ANNOUNCEMENT_TEXT
+        settings.announcement_enabled = bool(data.announcement_enabled)
+        session.add(settings)
+        await session.commit()
+        await session.refresh(settings)
+        return SiteSettingsService._to_out(settings)

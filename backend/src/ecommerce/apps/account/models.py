@@ -39,4 +39,5 @@ class Users(BaseModel, table=True):
     role: Role = Field(default=Role.Customer)
     email: EmailStr = Field(index=True, unique=True)
     username: USERNAME_CONSTRAINT
-    phone: IndianPhone = Field(index=True, unique=True)
+    phone: IndianPhone | None = Field(default=None, index=True, unique=True)
+

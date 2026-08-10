@@ -3,6 +3,7 @@ import {
   getToken,
   getStoredUser,
   login as loginRequest,
+  loginWithGoogle as loginWithGoogleRequest,
   signup as signupRequest,
   fetchCurrentUser,
   logout as logoutRequest,
@@ -45,6 +46,12 @@ export function AuthProvider({ children }) {
     return profile;
   };
 
+  const loginWithGoogle = async (credential) => {
+    const profile = await loginWithGoogleRequest(credential);
+    setUser(profile);
+    return profile;
+  };
+
   const signup = async (payload) => {
     return signupRequest(payload);
   };
@@ -60,6 +67,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: !!user,
     isAdmin: isAdmin(user),
     login,
+    loginWithGoogle,
     signup,
     logout,
     refreshUser,

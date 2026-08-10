@@ -95,3 +95,15 @@ class PaymentSettingsUpdate(BaseModel):
     barcode_image_path: str = Field(min_length=1, max_length=500)
     upi_id: str = Field(default="", max_length=100)
     instructions: str = Field(default="", max_length=1000)
+
+
+class SiteSettingsOut(BaseModel):
+    id: int
+    announcement_text: str
+    announcement_enabled: bool
+
+
+class SiteSettingsUpdate(BaseModel):
+    announcement_text: str = Field(default="", max_length=200)
+    announcement_enabled: bool = True
+

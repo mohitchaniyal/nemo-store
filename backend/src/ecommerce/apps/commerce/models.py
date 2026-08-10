@@ -59,3 +59,15 @@ class PaymentSettings(BaseModel, table=True):
             "Then upload a screenshot of the payment to complete your order."
         )
     )
+
+
+class SiteSettings(BaseModel, table=True):
+    """Singleton storefront settings (header announcement, etc.)."""
+
+    __tablename__ = "site_settings"
+
+    announcement_text: str = Field(
+        default="Inauguration Sale – 40% Off on All Products"
+    )
+    announcement_enabled: bool = Field(default=True)
+

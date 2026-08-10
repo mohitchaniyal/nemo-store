@@ -1,12 +1,20 @@
 from fastapi import APIRouter
 
+from ecommerce.core.config import get_settings
 from ecommerce.core.dependencies import (
     AsyncSessionDep,
     GetCurrentUserDep,
     OAuthLoginDep,
 )
 
-from .schemas import LoginPostIn, LoginPostOut, UserPostIn, UserPostOut
+from .schemas import (
+    GoogleClientOut,
+    GoogleOAuthIn,
+    LoginPostIn,
+    LoginPostOut,
+    UserPostIn,
+    UserPostOut,
+)
 from .services import User
 
 account_router = APIRouter(
@@ -34,12 +42,6 @@ async def create_user(session: AsyncSessionDep, payload: UserPostIn):
     return user
 
 
-# @account_router.get("/{user_id}", response_model=UserPostOut)
-# async def get_user(user_id: int, session: AsyncSessionDep):
-#     user = await User.get_user_or_404(session=session, user_id=user_id)
-#     return user
-
-
 @account_router.get("/", response_model=UserPostOut)
 async def get_user(
     user: GetCurrentUserDep,
@@ -57,3 +59,15 @@ async def login(payload: OAuthLoginDep, session: AsyncSessionDep):
         ),
     )
     return token
+
+
+@account_router.get("/oauth/google/client-id", response_model=GoogleClientOut)
+async def google_client_id():
+    return GoogleClientOut(client_id=get_settings().google_client_id)
+
+
+@account_router.post("/oauth/google", response_model=LoginPostOut)
+async def google_oauth_login(payload: GoogleOAuthIn, session: AsyncSessionDep):
+    return await User.login_with_google(
+        session=session, credential=payload.credential
+    )

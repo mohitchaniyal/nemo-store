@@ -65,7 +65,7 @@ export default function SearchBar() {
     results.products.length > 0 || results.categories.length > 0;
 
   return (
-    <div ref={wrapRef} className="relative flex-1 max-w-md mx-2">
+    <div ref={wrapRef} className="relative flex-1 max-w-md mx-2 md:mx-0 md:w-full">
       <div className="relative">
         <svg
           className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"

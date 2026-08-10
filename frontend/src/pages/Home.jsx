@@ -39,7 +39,7 @@ const BannerCarousel = () => {
 
   if (loading) {
     return (
-      <div className="w-full min-h-[450px] bg-gray-900 flex items-center justify-center">
+      <div className="w-full h-[280px] sm:h-[360px] md:h-[420px] lg:h-[480px] bg-gray-900 flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-white border-t-transparent rounded-full animate-spin opacity-40" />
       </div>
     );
@@ -47,82 +47,43 @@ const BannerCarousel = () => {
 
   if (banners.length === 0) {
     return (
-      <div className="w-full min-h-[450px] bg-gradient-to-b from-gray-900 to-black flex items-center justify-center">
+      <div className="w-full h-[280px] sm:h-[360px] md:h-[420px] lg:h-[480px] bg-gradient-to-b from-gray-900 to-black flex items-center justify-center">
         <p className="text-white/30 text-lg font-semibold tracking-widest uppercase">No banners available</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full relative overflow-hidden" style={{ minHeight: 450 }}>
-      {/* Slides */}
+    <div className="w-full relative overflow-hidden h-[280px] sm:h-[360px] md:h-[420px] lg:h-[480px]">
       {banners.map((banner, idx) => (
         <div
           key={banner.id}
-          style={{
-            position: idx === 0 ? 'relative' : 'absolute',
-            inset: 0,
-            opacity: idx === current ? 1 : 0,
-            transition: 'opacity 0.7s ease-in-out',
-            zIndex: idx === current ? 1 : 0,
-          }}
+          className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+            idx === current ? 'opacity-100 z-[1]' : 'opacity-0 z-0'
+          }`}
         >
           <img
             src={getImageUrl(banner.image_path)}
             alt={banner.title}
-            style={{
-              width: '100%',
-              height: '450px',
-              objectFit: 'cover',
-              display: 'block',
-            }}
+            className="w-full h-full object-cover block"
           />
-          {/* Gradient overlay + title */}
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 55%)',
-              display: 'flex',
-              alignItems: 'flex-end',
-              padding: '24px 20px',
-            }}
-          >
-            <h2 style={{ color: '#fff', fontSize: '1.25rem', fontWeight: 700, textShadow: '0 2px 8px rgba(0,0,0,0.5)', margin: 0 }}>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent flex items-end px-5 py-6 md:px-10 md:py-8">
+            <h2 className="text-white text-xl md:text-3xl font-bold drop-shadow-lg m-0">
               {banner.title}
             </h2>
           </div>
         </div>
       ))}
 
-      {/* Dot navigation */}
       {banners.length > 1 && (
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 14,
-            left: 0,
-            right: 0,
-            display: 'flex',
-            justifyContent: 'center',
-            gap: 6,
-            zIndex: 10,
-          }}
-        >
+        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 z-10">
           {banners.map((_, idx) => (
             <button
               key={idx}
               onClick={() => goTo(idx)}
-              style={{
-                width: idx === current ? 20 : 8,
-                height: 8,
-                borderRadius: 4,
-                border: 'none',
-                background: idx === current ? '#fff' : 'rgba(255,255,255,0.45)',
-                cursor: 'pointer',
-                padding: 0,
-                transition: 'all 0.35s ease',
-              }}
+              className={`h-2 rounded transition-all duration-350 border-0 cursor-pointer p-0 ${
+                idx === current ? 'w-5 bg-white' : 'w-2 bg-white/45'
+              }`}
               aria-label={`Go to banner ${idx + 1}`}
             />
           ))}
@@ -183,50 +144,55 @@ const Home = () => {
 
   return (
     <>
-      {/* Tabs */}
-      <div className="flex border-b border-gray-200 text-sm font-medium">
-        <button className="flex-1 py-3 text-center border-b-2 border-brand-500 text-black">
+      <div className="flex border-b border-gray-200 text-sm font-medium max-w-7xl mx-auto">
+        <button className="flex-1 md:flex-none md:px-8 py-3 text-center border-b-2 border-brand-500 text-black">
           New Arrival
         </button>
-        <div className="w-[1px] h-4 bg-gray-300 my-auto"></div>
-        <button className="flex-1 py-3 text-center text-gray-600">
+        <div className="w-px h-4 bg-gray-300 my-auto md:hidden" />
+        <button className="flex-1 md:flex-none md:px-8 py-3 text-center text-gray-600 hover:text-gray-900 transition-colors">
           Trending
         </button>
       </div>
-      {/* Banner Carousel */}
-      <BannerCarousel />
+
+      <div className="md:max-w-7xl md:mx-auto md:px-6 lg:px-8 md:pt-4">
+        <div className="md:rounded-2xl md:overflow-hidden md:shadow-sm">
+          <BannerCarousel />
+        </div>
+      </div>
 
       {loading ? (
         <div className="p-12 text-center text-gray-500 font-medium">Loading catalog...</div>
       ) : error ? (
         <div className="p-12 text-center text-red-500 font-medium">Error: {error}</div>
       ) : (
-        <>
-          {/* Products Section */}
-          <div className="p-4 bg-white mt-2">
-            <h2 className="text-lg font-bold mb-4">New Arrivals</h2>
-            {products.length === 0 ? (
-              <div className="text-gray-400 text-sm text-center py-4">No products found.</div>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
-                {products.map((product) => (
-                  <Link key={product.id} to={`/products/${product.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                    <ProductCard
-                      product={{
-                        ...product,
-                        image_path: product.primary_image || product.image_path,
-                      }}
-                      isWishlisted={isWishlisted(product.id)}
-                      onAddToCart={handleAddToCart}
-                      onBuyNow={handleBuyNow}
-                      onWishlist={handleWishlist}
-                    />
-                  </Link>
-                ))}
-              </div>
-            )}
+        <div className="p-4 md:px-6 lg:px-8 bg-white mt-2 md:mt-6 max-w-7xl mx-auto w-full">
+          <div className="flex items-end justify-between mb-4 md:mb-6">
+            <h2 className="text-lg md:text-2xl font-bold text-gray-900">New Arrivals</h2>
+            <Link to="/categories" className="hidden md:inline text-sm font-medium text-brand-600 hover:underline">
+              Browse all →
+            </Link>
           </div>
-        </>
+          {products.length === 0 ? (
+            <div className="text-gray-400 text-sm text-center py-4">No products found.</div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5">
+              {products.map((product) => (
+                <Link key={product.id} to={`/products/${product.id}`} className="no-underline text-inherit block">
+                  <ProductCard
+                    product={{
+                      ...product,
+                      image_path: product.primary_image || product.image_path,
+                    }}
+                    isWishlisted={isWishlisted(product.id)}
+                    onAddToCart={handleAddToCart}
+                    onBuyNow={handleBuyNow}
+                    onWishlist={handleWishlist}
+                  />
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </>
   );

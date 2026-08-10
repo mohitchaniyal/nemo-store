@@ -8,6 +8,7 @@ const navItems = [
   { to: "/admin/banners", label: "Banners" },
   { to: "/admin/orders", label: "Orders" },
   { to: "/admin/payment", label: "Payment" },
+  { to: "/admin/announcement", label: "Announcement" },
 ];
 
 async function downloadAdminFile(endpoint, fallbackName) {

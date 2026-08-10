@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, status, HTTPException
 
 from ecommerce.common.enums import Role
 from ecommerce.core.dependencies import AsyncSessionDep, GetCurrentUserDep
+from ecommerce.core.email import get_email_client
 
 from .schemas import (
     CartItemIn,
@@ -15,8 +16,16 @@ from .schemas import (
     OrderStatusUpdate,
     PaymentSettingsOut,
     PaymentSettingsUpdate,
+    SiteSettingsOut,
+    SiteSettingsUpdate,
 )
-from .services import CartService, WishlistService, OrderService, PaymentSettingsService
+from .services import (
+    CartService,
+    WishlistService,
+    OrderService,
+    PaymentSettingsService,
+    SiteSettingsService,
+)
 
 commerce_router = APIRouter(tags=["Commerce"])
 
@@ -114,9 +123,14 @@ async def remove_from_wishlist(
     "/orders/", response_model=OrderOut, status_code=status.HTTP_201_CREATED
 )
 async def place_order(
-    data: OrderCreate, session: AsyncSessionDep, user: GetCurrentUserDep
+    data: OrderCreate,
+    session: AsyncSessionDep,
+    user: GetCurrentUserDep,
+    background_tasks: BackgroundTasks,
 ):
-    return await OrderService.create_order(session, user.id, data)
+    order = await OrderService.create_order(session, user.id, data)
+    background_tasks.add_task(get_email_client().notify_admin_new_order, order)
+    return order
 
 
 @commerce_router.get("/orders/", response_model=list[OrderOut])
@@ -176,3 +190,21 @@ async def update_payment_settings(
     data: PaymentSettingsUpdate, session: AsyncSessionDep
 ):
     return await PaymentSettingsService.update(session, data)
+
+
+# --- Site settings (header announcement) ---
+
+@commerce_router.get("/site-settings/", response_model=SiteSettingsOut)
+async def get_site_settings(session: AsyncSessionDep):
+    return await SiteSettingsService.get(session)
+
+
+@commerce_router.put(
+    "/admin/site-settings/",
+    response_model=SiteSettingsOut,
+    dependencies=[Depends(require_admin)],
+)
+async def update_site_settings(
+    data: SiteSettingsUpdate, session: AsyncSessionDep
+):
+    return await SiteSettingsService.update(session, data)

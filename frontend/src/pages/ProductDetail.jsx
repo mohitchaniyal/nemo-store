@@ -163,198 +163,202 @@ export default function ProductDetail() {
 
   return (
     <div className="bg-gray-50 min-h-screen pb-8">
-      <div className="bg-white">
-        {/* Image gallery */}
-        <div className="relative bg-gray-100 aspect-square max-h-[420px] mx-auto">
-          {images.length > 0 ? (
-            <img
-              src={getImageUrl(images[activeImage]?.image_path)}
-              alt={product.title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-gray-300">
-              No image
-            </div>
-          )}
-          {hasDiscount && (
-            <span className="absolute top-3 left-3 bg-brand-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-              {discountPercent}% OFF
-            </span>
-          )}
-        </div>
-
-        {images.length > 1 && (
-          <div className="flex gap-2 px-4 py-3 overflow-x-auto">
-            {images.map((img, idx) => (
-              <button
-                key={img.id || idx}
-                onClick={() => setActiveImage(idx)}
-                className={`w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 ${
-                  idx === activeImage ? "border-brand-500" : "border-transparent"
-                }`}
-              >
+      <div className="max-w-7xl mx-auto md:px-6 lg:px-8 md:pt-6 md:pb-4">
+        <div className="bg-white md:rounded-2xl md:shadow-sm md:overflow-hidden md:grid md:grid-cols-2 md:gap-0">
+          {/* Image gallery */}
+          <div>
+            <div className="relative bg-gray-100 aspect-square max-h-[420px] md:max-h-none md:aspect-square mx-auto w-full">
+              {images.length > 0 ? (
                 <img
-                  src={getImageUrl(img.image_path)}
-                  alt=""
+                  src={getImageUrl(images[activeImage]?.image_path)}
+                  alt={product.title}
                   className="w-full h-full object-cover"
                 />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Product info */}
-        <div className="px-4 py-5">
-          {product.category_name && (
-            <Link
-              to={`/categories/${product.category_id}`}
-              className="text-xs font-bold text-brand-600 uppercase tracking-wide"
-            >
-              {product.category_name}
-            </Link>
-          )}
-
-          <h1 className="text-xl font-bold text-gray-900 mt-1">{product.title}</h1>
-
-          {product.avg_rating != null && (
-            <div className="flex items-center gap-2 mt-2">
-              <StarRating value={Math.round(product.avg_rating)} readonly size={16} />
-              <span className="text-sm text-gray-500">
-                {product.avg_rating} ({product.feedback_count} reviews)
-              </span>
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-gray-300">
+                  No image
+                </div>
+              )}
+              {hasDiscount && (
+                <span className="absolute top-3 left-3 bg-brand-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+                  {discountPercent}% OFF
+                </span>
+              )}
             </div>
-          )}
 
-          <div className="flex items-baseline gap-2 mt-3">
-            <span className="text-2xl font-extrabold text-gray-900">
-              ₹{Number(product.discounted_price).toFixed(0)}
-            </span>
-            {hasDiscount && (
-              <span className="text-sm text-gray-400 line-through">
-                ₹{Number(product.actual_price).toFixed(0)}
-              </span>
+            {images.length > 1 && (
+              <div className="flex gap-2 px-4 py-3 overflow-x-auto md:justify-center">
+                {images.map((img, idx) => (
+                  <button
+                    key={img.id || idx}
+                    onClick={() => setActiveImage(idx)}
+                    className={`w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 border-2 ${
+                      idx === activeImage ? "border-brand-500" : "border-transparent"
+                    }`}
+                  >
+                    <img
+                      src={getImageUrl(img.image_path)}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
             )}
           </div>
 
-          <p className="text-sm text-gray-500 mt-1">
-            {product.quantity > 0 ? (
-              <span className="text-green-600">{product.quantity} in stock</span>
-            ) : (
-              <span className="text-red-500">Out of stock</span>
+          {/* Product info */}
+          <div className="px-4 py-5 md:px-8 md:py-8 md:flex md:flex-col md:justify-center">
+            {product.category_name && (
+              <Link
+                to={`/categories/${product.category_id}`}
+                className="text-xs font-bold text-brand-600 uppercase tracking-wide"
+              >
+                {product.category_name}
+              </Link>
             )}
-          </p>
 
-          <p className="text-sm text-gray-600 mt-4 leading-relaxed whitespace-pre-line">
-            {product.description}
-          </p>
+            <h1 className="text-xl md:text-3xl font-bold text-gray-900 mt-1">{product.title}</h1>
 
-          <div className="flex gap-3 mt-6">
-            <button
-              onClick={handleWishlist}
-              className={`px-4 py-3 rounded-xl border-2 font-semibold text-sm ${
-                isWishlisted(product.id)
-                  ? "border-brand-500 bg-brand-50 text-brand-600"
-                  : "border-gray-200 text-gray-600"
-              }`}
-              aria-label="Wishlist"
-            >
-              ♥
-            </button>
-            <button
-              onClick={handleAddToCart}
-              disabled={product.quantity <= 0}
-              className={`flex-1 py-3 rounded-xl font-semibold text-sm transition-colors ${
-                added
-                  ? "bg-green-600 text-white"
-                  : "bg-white border-2 border-brand-500 text-brand-600 hover:bg-brand-50"
-              } disabled:opacity-40`}
-            >
-              {added ? "Added to Cart!" : "Add to Cart"}
-            </button>
-            <button
-              disabled={product.quantity <= 0}
-              onClick={async () => {
-                await handleAddToCart();
-                navigate("/checkout");
-              }}
-              className="flex-1 py-3 rounded-xl font-semibold text-sm bg-brand-500 hover:bg-brand-600 text-white disabled:opacity-40"
-            >
-              Buy Now
-            </button>
+            {product.avg_rating != null && (
+              <div className="flex items-center gap-2 mt-2">
+                <StarRating value={Math.round(product.avg_rating)} readonly size={16} />
+                <span className="text-sm text-gray-500">
+                  {product.avg_rating} ({product.feedback_count} reviews)
+                </span>
+              </div>
+            )}
+
+            <div className="flex items-baseline gap-2 mt-3">
+              <span className="text-2xl md:text-3xl font-extrabold text-gray-900">
+                ₹{Number(product.discounted_price).toFixed(0)}
+              </span>
+              {hasDiscount && (
+                <span className="text-sm text-gray-400 line-through">
+                  ₹{Number(product.actual_price).toFixed(0)}
+                </span>
+              )}
+            </div>
+
+            <p className="text-sm text-gray-500 mt-1">
+              {product.quantity > 0 ? (
+                <span className="text-green-600">{product.quantity} in stock</span>
+              ) : (
+                <span className="text-red-500">Out of stock</span>
+              )}
+            </p>
+
+            <p className="text-sm text-gray-600 mt-4 leading-relaxed whitespace-pre-line md:max-w-lg">
+              {product.description}
+            </p>
+
+            <div className="flex gap-3 mt-6 md:mt-8">
+              <button
+                onClick={handleWishlist}
+                className={`px-4 py-3 rounded-xl border-2 font-semibold text-sm ${
+                  isWishlisted(product.id)
+                    ? "border-brand-500 bg-brand-50 text-brand-600"
+                    : "border-gray-200 text-gray-600"
+                }`}
+                aria-label="Wishlist"
+              >
+                ♥
+              </button>
+              <button
+                onClick={handleAddToCart}
+                disabled={product.quantity <= 0}
+                className={`flex-1 py-3 rounded-xl font-semibold text-sm transition-colors ${
+                  added
+                    ? "bg-green-600 text-white"
+                    : "bg-white border-2 border-brand-500 text-brand-600 hover:bg-brand-50"
+                } disabled:opacity-40`}
+              >
+                {added ? "Added to Cart!" : "Add to Cart"}
+              </button>
+              <button
+                disabled={product.quantity <= 0}
+                onClick={async () => {
+                  await handleAddToCart();
+                  navigate("/checkout");
+                }}
+                className="flex-1 py-3 rounded-xl font-semibold text-sm bg-brand-500 hover:bg-brand-600 text-white disabled:opacity-40"
+              >
+                Buy Now
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Feedback section */}
-      <div className="mt-4 bg-white px-4 py-5">
-        <h2 className="text-lg font-bold text-gray-900 mb-4">
-          Reviews ({feedbacks.length})
-        </h2>
+        {/* Feedback section */}
+        <div className="mt-4 bg-white px-4 py-5 md:mt-6 md:rounded-2xl md:shadow-sm md:px-8 md:py-7">
+          <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4">
+            Reviews ({feedbacks.length})
+          </h2>
 
-        <form onSubmit={handleSubmitFeedback} className="mb-6 space-y-3">
-          <p className="text-sm font-medium text-gray-700">Write a review</p>
-          {!isAuthenticated && (
-            <p className="text-xs text-gray-500">
-              <Link to="/login" className="text-brand-600 hover:underline">
-                Sign in
-              </Link>{" "}
-              to leave a review
-            </p>
-          )}
-          <StarRating value={rating} onChange={setRating} />
-          <textarea
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            required
-            minLength={1}
-            maxLength={1000}
-            rows={3}
-            placeholder="Share your experience with this product..."
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-          />
-          {feedbackError && (
-            <p className="text-sm text-red-600">{feedbackError}</p>
-          )}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="px-5 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 disabled:opacity-60 text-white text-sm font-semibold"
-          >
-            {submitting ? "Submitting..." : "Submit Review"}
-          </button>
-        </form>
+          <form onSubmit={handleSubmitFeedback} className="mb-6 space-y-3 max-w-xl">
+            <p className="text-sm font-medium text-gray-700">Write a review</p>
+            {!isAuthenticated && (
+              <p className="text-xs text-gray-500">
+                <Link to="/login" className="text-brand-600 hover:underline">
+                  Sign in
+                </Link>{" "}
+                to leave a review
+              </p>
+            )}
+            <StarRating value={rating} onChange={setRating} />
+            <textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              required
+              minLength={1}
+              maxLength={1000}
+              rows={3}
+              placeholder="Share your experience with this product..."
+              className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+            {feedbackError && (
+              <p className="text-sm text-red-600">{feedbackError}</p>
+            )}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-5 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 disabled:opacity-60 text-white text-sm font-semibold"
+            >
+              {submitting ? "Submitting..." : "Submit Review"}
+            </button>
+          </form>
 
-        <div className="space-y-4">
-          {feedbacks.length === 0 && (
-            <p className="text-sm text-gray-400">No reviews yet. Be the first!</p>
-          )}
-          {feedbacks.map((fb) => (
-            <div key={fb.id} className="border-t border-gray-100 pt-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-gray-900">
-                      {fb.username || "User"}
-                    </span>
-                    <StarRating value={fb.rating} readonly size={14} />
+          <div className="space-y-4 max-w-2xl">
+            {feedbacks.length === 0 && (
+              <p className="text-sm text-gray-400">No reviews yet. Be the first!</p>
+            )}
+            {feedbacks.map((fb) => (
+              <div key={fb.id} className="border-t border-gray-100 pt-4">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-gray-900">
+                        {fb.username || "User"}
+                      </span>
+                      <StarRating value={fb.rating} readonly size={14} />
+                    </div>
+                    <p className="text-sm text-gray-600 mt-1">{fb.comment}</p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      {new Date(fb.created_at).toLocaleDateString()}
+                    </p>
                   </div>
-                  <p className="text-sm text-gray-600 mt-1">{fb.comment}</p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    {new Date(fb.created_at).toLocaleDateString()}
-                  </p>
+                  {(user?.username === fb.username || user?.role === "admin") && (
+                    <button
+                      onClick={() => handleDeleteFeedback(fb.id)}
+                      className="text-xs text-red-500 hover:underline"
+                    >
+                      Delete
+                    </button>
+                  )}
                 </div>
-                {(user?.username === fb.username || user?.role === "admin") && (
-                  <button
-                    onClick={() => handleDeleteFeedback(fb.id)}
-                    className="text-xs text-red-500 hover:underline"
-                  >
-                    Delete
-                  </button>
-                )}
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </div>

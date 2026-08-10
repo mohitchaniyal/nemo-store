@@ -77,104 +77,106 @@ export default function Orders() {
 
   return (
     <div className="bg-gray-50 min-h-screen pb-8">
-      <div className="bg-white px-4 py-5 border-b border-gray-100">
-        <h1 className="text-xl font-bold text-gray-900">My Orders</h1>
-        <p className="text-sm text-gray-500 mt-1">{orders.length} order{orders.length !== 1 ? "s" : ""}</p>
-      </div>
-
-      {error && (
-        <div className="m-4 bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>
-      )}
-
-      {orders.length === 0 ? (
-        <div className="text-center py-16 px-4">
-          <p className="text-gray-400 mb-4">No orders yet</p>
-          <Link to="/" className="text-brand-600 font-medium hover:underline">
-            Start shopping
-          </Link>
+      <div className="max-w-3xl mx-auto md:px-6 lg:px-8 md:pt-6">
+        <div className="bg-white px-4 py-5 border-b border-gray-100 md:rounded-t-2xl md:border md:border-gray-100">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900">My Orders</h1>
+          <p className="text-sm text-gray-500 mt-1">{orders.length} order{orders.length !== 1 ? "s" : ""}</p>
         </div>
-      ) : (
-        <div className="p-4 space-y-3">
-          {orders.map((order) => (
-            <div key={order.id} className="bg-white rounded-xl border border-gray-100 p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-sm font-semibold text-gray-900">Order #{order.id}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">
-                    {new Date(order.created_at).toLocaleString()}
-                  </p>
-                </div>
-                <span
-                  className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
-                    STATUS_COLORS[order.status] || "bg-gray-100 text-gray-600"
-                  }`}
-                >
-                  {order.status}
-                </span>
-              </div>
 
-              <div className="mt-3 space-y-1">
-                {order.items.map((item) => (
-                  <div key={item.id} className="flex justify-between text-sm">
-                    <span className="text-gray-700">
-                      {item.product_title} × {item.quantity}
-                    </span>
-                    <span className="text-gray-900 font-medium">
-                      ₹{(Number(item.unit_price) * item.quantity).toFixed(0)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+        {error && (
+          <div className="m-4 bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>
+        )}
 
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
-                <span className="text-sm font-bold text-gray-900">
-                  Total ₹{Number(order.total_amount).toFixed(0)}
-                </span>
-                {(order.status === "Placed" || order.status === "Confirmed") && (
-                  <button
-                    onClick={() => handleCancel(order.id)}
-                    className="text-xs text-red-500 hover:underline"
-                  >
-                    Cancel order
-                  </button>
-                )}
-              </div>
-
-              {order.shipping_address && (
-                <p className="text-xs text-gray-400 mt-2">Ship to: {order.shipping_address}</p>
-              )}
-
-              {order.payment_proof_path && (
-                <div className="mt-3 pt-3 border-t border-gray-50 flex items-center gap-3">
-                  <a
-                    href={getImageUrl(order.payment_proof_path)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="shrink-0"
-                  >
-                    <img
-                      src={getImageUrl(order.payment_proof_path)}
-                      alt="Payment proof"
-                      className="h-12 w-12 rounded-lg object-cover border border-gray-200"
-                    />
-                  </a>
+        {orders.length === 0 ? (
+          <div className="text-center py-16 px-4 bg-white md:rounded-b-2xl md:border md:border-t-0 md:border-gray-100">
+            <p className="text-gray-400 mb-4">No orders yet</p>
+            <Link to="/" className="text-brand-600 font-medium hover:underline">
+              Start shopping
+            </Link>
+          </div>
+        ) : (
+          <div className="p-4 space-y-3 md:px-0 md:pt-4 md:pb-0">
+            {orders.map((order) => (
+              <div key={order.id} className="bg-white rounded-xl border border-gray-100 p-4 md:p-5">
+                <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-xs font-medium text-gray-700">Payment submitted</p>
+                    <p className="text-sm font-semibold text-gray-900">Order #{order.id}</p>
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      {new Date(order.created_at).toLocaleString()}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                      STATUS_COLORS[order.status] || "bg-gray-100 text-gray-600"
+                    }`}
+                  >
+                    {order.status}
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-1">
+                  {order.items.map((item) => (
+                    <div key={item.id} className="flex justify-between text-sm">
+                      <span className="text-gray-700">
+                        {item.product_title} × {item.quantity}
+                      </span>
+                      <span className="text-gray-900 font-medium">
+                        ₹{(Number(item.unit_price) * item.quantity).toFixed(0)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
+                  <span className="text-sm font-bold text-gray-900">
+                    Total ₹{Number(order.total_amount).toFixed(0)}
+                  </span>
+                  {(order.status === "Placed" || order.status === "Confirmed") && (
+                    <button
+                      onClick={() => handleCancel(order.id)}
+                      className="text-xs text-red-500 hover:underline"
+                    >
+                      Cancel order
+                    </button>
+                  )}
+                </div>
+
+                {order.shipping_address && (
+                  <p className="text-xs text-gray-400 mt-2">Ship to: {order.shipping_address}</p>
+                )}
+
+                {order.payment_proof_path && (
+                  <div className="mt-3 pt-3 border-t border-gray-50 flex items-center gap-3">
                     <a
                       href={getImageUrl(order.payment_proof_path)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs text-brand-600 hover:underline"
+                      className="shrink-0"
                     >
-                      View screenshot
+                      <img
+                        src={getImageUrl(order.payment_proof_path)}
+                        alt="Payment proof"
+                        className="h-12 w-12 rounded-lg object-cover border border-gray-200"
+                      />
                     </a>
+                    <div>
+                      <p className="text-xs font-medium text-gray-700">Payment submitted</p>
+                      <a
+                        href={getImageUrl(order.payment_proof_path)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-brand-600 hover:underline"
+                      >
+                        View screenshot
+                      </a>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

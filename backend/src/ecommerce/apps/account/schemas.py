@@ -24,7 +24,7 @@ class UserPostOut(BaseModel):
     firstname: str
     lastname: str
     username: str
-    phone: str
+    phone: str | None = None
     email: str
     role: Role
 
@@ -38,3 +38,11 @@ class LoginPostIn(BaseModel):
 
 class LoginPostOut(BaseModel):
     access_token: str
+
+
+class GoogleOAuthIn(BaseModel):
+    credential: str
+
+
+class GoogleClientOut(BaseModel):
+    client_id: str

@@ -53,7 +53,7 @@ const ProductCard = ({
   };
 
   return (
-    <div style={styles.card}>
+    <div style={styles.card} className="hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 h-full">
       {/* ── Image Area ── */}
       <div style={styles.imageWrap}>
         {product.image_path && !imageError ? (

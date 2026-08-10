@@ -32,3 +32,8 @@ export const paymentSettingsApi = {
   get: () => apiClient.get("/api/payment-settings/"),
   update: (data) => apiClient.put("/api/admin/payment-settings/", data),
 };
+
+export const siteSettingsApi = {
+  get: () => apiClient.get("/api/site-settings/"),
+  update: (data) => apiClient.put("/api/admin/site-settings/", data),
+};

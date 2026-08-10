@@ -26,6 +26,13 @@ export function isAdmin(user) {
   return user?.role === "admin";
 }
 
+async function storeSession(access_token) {
+  localStorage.setItem(TOKEN_KEY, access_token);
+  const user = await apiClient.get("/api/accounts/");
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  return user;
+}
+
 export async function login(username, password) {
   const formData = new URLSearchParams();
   formData.append("username", username);
@@ -35,12 +42,14 @@ export async function login(username, password) {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
   });
 
-  localStorage.setItem(TOKEN_KEY, access_token);
+  return storeSession(access_token);
+}
 
-  const user = await apiClient.get("/api/accounts/");
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
-
-  return user;
+export async function loginWithGoogle(credential) {
+  const { access_token } = await apiClient.post("/api/accounts/oauth/google", {
+    credential,
+  });
+  return storeSession(access_token);
 }
 
 export async function signup(payload) {

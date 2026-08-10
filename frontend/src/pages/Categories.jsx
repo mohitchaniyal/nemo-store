@@ -16,66 +16,37 @@ const Categories = () => {
   }, []);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8f8fb', paddingBottom: 16 }}>
-      {/* Page Header */}
-      <div
-        style={{
-          padding: '24px 20px 20px',
-          background: '#fff',
-          borderBottom: '1px solid #f0f0f5',
-          marginBottom: 20,
-        }}
-      >
-        <h1
-          style={{
-            margin: 0,
-            fontSize: '1.5rem',
-            fontWeight: 800,
-            color: '#1a1a2e',
-            letterSpacing: '-0.3px',
-          }}
-        >
-          All Categories
-        </h1>
-        <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#8a8aaa' }}>
-          Explore our full collection
-        </p>
+    <div className="min-h-screen bg-[#f8f8fb] pb-4">
+      <div className="bg-white border-b border-[#f0f0f5] mb-5">
+        <div className="max-w-7xl mx-auto px-5 md:px-6 lg:px-8 py-6 md:py-8">
+          <h1 className="m-0 text-2xl md:text-3xl font-extrabold text-[#1a1a2e] tracking-tight">
+            All Categories
+          </h1>
+          <p className="mt-1 mb-0 text-sm text-[#8a8aaa]">
+            Explore our full collection
+          </p>
+        </div>
       </div>
 
-      {/* Content */}
-      <div style={{ padding: '0 16px' }}>
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         {loading ? (
-          <div style={loaderWrapStyle}>
-            {[...Array(6)].map((_, i) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-5">
+            {[...Array(8)].map((_, i) => (
               <div key={i} style={skeletonCardStyle} />
             ))}
           </div>
         ) : error ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '60px 20px',
-              color: '#e3632a',
-              fontSize: '0.9rem',
-            }}
-          >
+          <div className="text-center py-16 px-5 text-brand-500 text-sm">
             ⚠️ {error}
           </div>
         ) : categories.length === 0 ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '80px 20px',
-              color: '#b0b0c8',
-              fontSize: '0.9rem',
-            }}
-          >
+          <div className="text-center py-20 px-5 text-[#b0b0c8] text-sm">
             No categories available yet.
           </div>
         ) : (
-          <div style={gridStyle}>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-5">
             {categories.map((cat, idx) => (
-              <Link key={cat.id} to={`/categories/${cat.id}`} style={{ textDecoration: 'none' }}>
+              <Link key={cat.id} to={`/categories/${cat.id}`} className="no-underline">
                 <CategoryCard category={cat} idx={idx} />
               </Link>
             ))}
@@ -241,18 +212,6 @@ const CategoryCard = ({ category, idx }) => {
 };
 
 /* ---------- Styles ---------- */
-const gridStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(2, 1fr)',
-  gap: 14,
-};
-
-const loaderWrapStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(2, 1fr)',
-  gap: 14,
-};
-
 const skeletonCardStyle = {
   aspectRatio: '1 / 1',
   borderRadius: 20,

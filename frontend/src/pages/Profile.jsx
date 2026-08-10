@@ -133,119 +133,121 @@ export default function Profile() {
 
   return (
     <div className="bg-gray-50 min-h-screen pb-4">
-      {/* Header */}
-      <nav className="sticky top-0 z-10 bg-white shadow-sm">
-        <div className="flex items-center justify-between h-14 px-2">
-          <div className="flex items-center gap-1">
+      <div className="max-w-2xl mx-auto md:px-6 lg:px-8 md:pt-6 md:pb-8">
+        {/* Header */}
+        <nav className="sticky top-0 z-10 bg-white shadow-sm md:static md:rounded-t-2xl md:border md:border-gray-100 md:shadow-none">
+          <div className="flex items-center justify-between h-14 px-2 md:px-4">
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => navigate(-1)}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors md:hidden"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-5 h-5 text-gray-700">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+              </button>
+              <h1 className="text-base md:text-lg font-semibold text-gray-900">Account</h1>
+            </div>
+            {isAdmin && (
+              <Link to="/admin" className="text-xs font-medium text-brand-600 px-3 hover:underline">
+                Admin Panel
+              </Link>
+            )}
+          </div>
+        </nav>
+
+        {/* Profile Section */}
+        <div className="bg-white px-4 py-5 border-b border-gray-200 md:border-x md:border-gray-100">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-brand-100 flex items-center justify-center flex-shrink-0">
+              <span className="text-xl font-medium text-brand-600 uppercase">{initial}</span>
+            </div>
+            <div>
+              <h2 className="text-lg font-medium text-gray-900 capitalize">{displayName}</h2>
+              <p className="text-sm text-gray-500">{user.email}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Account Options */}
+        <div className="py-2 bg-white md:rounded-b-2xl md:border md:border-t-0 md:border-gray-100">
+          {/* Orders & Returns */}
+          <div className="px-4 py-3">
+            <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+              Orders & Returns
+            </h3>
+            <div className="mt-3 space-y-1">
+              <MenuLink to="/orders" icon={icons.bag} label="My Orders" />
+              <MenuLink
+                to="/wishlist"
+                icon={icons.heart}
+                label="Wishlist"
+              />
+              <MenuLink
+                onClick={() => alert("Returns & Refunds coming soon")}
+                icon={icons.returns}
+                label="Returns & Refunds"
+              />
+            </div>
+          </div>
+
+          {/* Account Settings */}
+          <div className="px-4 py-3 border-t border-gray-200">
+            <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+              Account Settings
+            </h3>
+            <div className="mt-3 space-y-1">
+              <MenuLink
+                onClick={() => alert("Edit Profile coming soon")}
+                icon={icons.user}
+                label="Edit Profile"
+              />
+              <MenuLink
+                onClick={() => alert("Saved Payment Methods coming soon")}
+                icon={icons.card}
+                label="Saved Payment Methods"
+              />
+              <MenuLink
+                onClick={() => alert("Saved Addresses coming soon")}
+                icon={icons.location}
+                label="Saved Addresses"
+              />
+            </div>
+          </div>
+
+          {/* Preferences */}
+          <div className="px-4 py-3 border-t border-gray-200">
+            <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+              Preferences
+            </h3>
+            <div className="mt-3 space-y-1">
+              <MenuLink
+                onClick={() => alert("Notifications coming soon")}
+                icon={icons.bell}
+                label="Notifications"
+              />
+              <MenuLink
+                onClick={() => alert("Your Reviews coming soon")}
+                icon={icons.review}
+                label="Your Reviews"
+              />
+            </div>
+          </div>
+
+          {/* Logout */}
+          <div className="px-4 py-3 border-t border-gray-200">
             <button
-              onClick={() => navigate(-1)}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              type="button"
+              onClick={() => {
+                logout();
+                navigate("/");
+              }}
+              className="flex items-center gap-3 w-full p-2 text-red-600 hover:bg-red-50 rounded-lg"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-5 h-5 text-gray-700">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-              </svg>
+              {icons.logout}
+              <span className="text-sm font-medium">Logout</span>
             </button>
-            <h1 className="text-base font-semibold text-gray-900">Account</h1>
           </div>
-          {isAdmin && (
-            <Link to="/admin" className="text-xs font-medium text-brand-600 px-3 hover:underline">
-              Admin Panel
-            </Link>
-          )}
-        </div>
-      </nav>
-
-      {/* Profile Section */}
-      <div className="bg-white px-4 py-5 border-b border-gray-200">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-brand-100 flex items-center justify-center flex-shrink-0">
-            <span className="text-xl font-medium text-brand-600 uppercase">{initial}</span>
-          </div>
-          <div>
-            <h2 className="text-lg font-medium text-gray-900 capitalize">{displayName}</h2>
-            <p className="text-sm text-gray-500">{user.email}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Account Options */}
-      <div className="py-2">
-        {/* Orders & Returns */}
-        <div className="px-4 py-3">
-          <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-            Orders & Returns
-          </h3>
-          <div className="mt-3 space-y-1">
-            <MenuLink to="/orders" icon={icons.bag} label="My Orders" />
-            <MenuLink
-              to="/wishlist"
-              icon={icons.heart}
-              label="Wishlist"
-            />
-            <MenuLink
-              onClick={() => alert("Returns & Refunds coming soon")}
-              icon={icons.returns}
-              label="Returns & Refunds"
-            />
-          </div>
-        </div>
-
-        {/* Account Settings */}
-        <div className="px-4 py-3 border-t border-gray-200">
-          <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-            Account Settings
-          </h3>
-          <div className="mt-3 space-y-1">
-            <MenuLink
-              onClick={() => alert("Edit Profile coming soon")}
-              icon={icons.user}
-              label="Edit Profile"
-            />
-            <MenuLink
-              onClick={() => alert("Saved Payment Methods coming soon")}
-              icon={icons.card}
-              label="Saved Payment Methods"
-            />
-            <MenuLink
-              onClick={() => alert("Saved Addresses coming soon")}
-              icon={icons.location}
-              label="Saved Addresses"
-            />
-          </div>
-        </div>
-
-        {/* Preferences */}
-        <div className="px-4 py-3 border-t border-gray-200">
-          <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wide">
-            Preferences
-          </h3>
-          <div className="mt-3 space-y-1">
-            <MenuLink
-              onClick={() => alert("Notifications coming soon")}
-              icon={icons.bell}
-              label="Notifications"
-            />
-            <MenuLink
-              onClick={() => alert("Your Reviews coming soon")}
-              icon={icons.review}
-              label="Your Reviews"
-            />
-          </div>
-        </div>
-
-        {/* Logout */}
-        <div className="px-4 py-3 border-t border-gray-200">
-          <button
-            type="button"
-            onClick={() => {
-              logout();
-              navigate("/");
-            }}
-            className="flex items-center gap-3 w-full p-2 text-red-600 hover:bg-red-50 rounded-lg"
-          >
-            {icons.logout}
-            <span className="text-sm font-medium">Logout</span>
-          </button>
         </div>
       </div>
     </div>
