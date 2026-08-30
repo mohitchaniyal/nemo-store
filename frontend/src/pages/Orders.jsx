@@ -13,6 +13,148 @@ const STATUS_COLORS = {
   Delivered: "bg-green-100 text-green-700",
 };
 
+function formatAddress(order) {
+  return [
+    order.shipping_name,
+    order.shipping_address,
+    order.shipping_city,
+    order.shipping_state,
+    order.shipping_pincode,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+function formatActivityDate(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleString();
+}
+
+function ShipmentTracker({ order, onStatusSynced }) {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [tracking, setTracking] = useState(null);
+
+  const loadTracking = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await ordersApi.tracking(order.id);
+      setTracking(data);
+      if (data.order_status && data.order_status !== order.status) {
+        onStatusSynced?.(order.id, data.order_status);
+      }
+    } catch (err) {
+      setError(err.message || "Failed to load tracking");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggle = async () => {
+    const next = !open;
+    setOpen(next);
+    if (next && !tracking) {
+      await loadTracking();
+    }
+  };
+
+  return (
+    <div className="mt-3 pt-3 border-t border-gray-50">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-xs text-gray-600">
+          <p>
+            AWB{" "}
+            <span className="font-mono font-medium text-gray-800">{order.awb_code}</span>
+            {order.courier_name && <> · {order.courier_name}</>}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {(order.track_url || tracking?.track_url) && (
+            <a
+              href={order.track_url || tracking?.track_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-brand-600 hover:underline"
+            >
+              Open courier page
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={toggle}
+            className="px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold"
+          >
+            {open ? "Hide tracking" : "Track shipment"}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="mt-3 rounded-xl border border-gray-100 bg-gray-50 p-3">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <p className="text-xs font-semibold text-gray-800">Live tracking</p>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={loadTracking}
+              className="text-xs text-brand-600 hover:underline disabled:opacity-50"
+            >
+              {loading ? "Refreshing..." : "Refresh"}
+            </button>
+          </div>
+
+          {error && (
+            <p className="text-xs text-red-600 mb-2">{error}</p>
+          )}
+
+          {loading && !tracking ? (
+            <p className="text-xs text-gray-400 py-4 text-center">Loading tracking...</p>
+          ) : tracking ? (
+            <>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="text-xs px-2 py-1 rounded-full bg-white border border-gray-200 text-gray-700 font-medium capitalize">
+                  {tracking.shipment_status || order.status || "In transit"}
+                </span>
+                {tracking.dry_run && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                    Test mode
+                  </span>
+                )}
+              </div>
+
+              {(tracking.activities || []).length === 0 ? (
+                <p className="text-xs text-gray-400">
+                  No tracking events yet. Check back after pickup.
+                </p>
+              ) : (
+                <ol className="relative border-l border-gray-200 ml-2 space-y-3">
+                  {tracking.activities.map((event, idx) => (
+                    <li key={`${event.date}-${event.activity}-${idx}`} className="ml-4">
+                      <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-white bg-brand-500" />
+                      <p className="text-xs font-medium text-gray-800 capitalize">
+                        {event.activity || "Update"}
+                      </p>
+                      <p className="text-[11px] text-gray-500 mt-0.5">
+                        {[formatActivityDate(event.date), event.location]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Orders() {
   const navigate = useNavigate();
   const { isAuthenticated, loading: authLoading } = useAuth();
@@ -52,6 +194,12 @@ export default function Orders() {
     }
   };
 
+  const handleStatusSynced = (orderId, orderStatus) => {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, status: orderStatus } : o))
+    );
+  };
+
   if (authLoading || loading) {
     return (
       <div className="flex justify-center py-20">
@@ -80,11 +228,15 @@ export default function Orders() {
       <div className="max-w-3xl mx-auto md:px-6 lg:px-8 md:pt-6">
         <div className="bg-white px-4 py-5 border-b border-gray-100 md:rounded-t-2xl md:border md:border-gray-100">
           <h1 className="text-xl md:text-2xl font-bold text-gray-900">My Orders</h1>
-          <p className="text-sm text-gray-500 mt-1">{orders.length} order{orders.length !== 1 ? "s" : ""}</p>
+          <p className="text-sm text-gray-500 mt-1">
+            {orders.length} order{orders.length !== 1 ? "s" : ""}
+          </p>
         </div>
 
         {error && (
-          <div className="m-4 bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm">{error}</div>
+          <div className="m-4 bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm">
+            {error}
+          </div>
         )}
 
         {orders.length === 0 ? (
@@ -97,10 +249,15 @@ export default function Orders() {
         ) : (
           <div className="p-4 space-y-3 md:px-0 md:pt-4 md:pb-0">
             {orders.map((order) => (
-              <div key={order.id} className="bg-white rounded-xl border border-gray-100 p-4 md:p-5">
+              <div
+                key={order.id}
+                className="bg-white rounded-xl border border-gray-100 p-4 md:p-5"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">Order #{order.id}</p>
+                    <p className="text-sm font-semibold text-gray-900">
+                      Order #{order.id}
+                    </p>
                     <p className="text-xs text-gray-400 mt-0.5">
                       {new Date(order.created_at).toLocaleString()}
                     </p>
@@ -142,7 +299,16 @@ export default function Orders() {
                 </div>
 
                 {order.shipping_address && (
-                  <p className="text-xs text-gray-400 mt-2">Ship to: {order.shipping_address}</p>
+                  <p className="text-xs text-gray-400 mt-2">
+                    Ship to: {formatAddress(order)}
+                  </p>
+                )}
+
+                {order.awb_code && (
+                  <ShipmentTracker
+                    order={order}
+                    onStatusSynced={handleStatusSynced}
+                  />
                 )}
 
                 {order.payment_proof_path && (
@@ -160,7 +326,9 @@ export default function Orders() {
                       />
                     </a>
                     <div>
-                      <p className="text-xs font-medium text-gray-700">Payment submitted</p>
+                      <p className="text-xs font-medium text-gray-700">
+                        Payment submitted
+                      </p>
                       <a
                         href={getImageUrl(order.payment_proof_path)}
                         target="_blank"

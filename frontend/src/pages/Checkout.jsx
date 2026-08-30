@@ -18,7 +18,12 @@ export default function Checkout() {
   const proofInputRef = useRef(null);
 
   const [form, setForm] = useState({
+    shipping_name: "",
     shipping_address: "",
+    shipping_city: "",
+    shipping_state: "",
+    shipping_pincode: "",
+    shipping_country: "India",
     phone: user?.phone || "",
     notes: "",
   });
@@ -123,7 +128,12 @@ export default function Checkout() {
       }
 
       await ordersApi.create({
+        shipping_name: form.shipping_name,
         shipping_address: form.shipping_address,
+        shipping_city: form.shipping_city,
+        shipping_state: form.shipping_state,
+        shipping_pincode: form.shipping_pincode,
+        shipping_country: form.shipping_country || "India",
         phone: form.phone,
         notes: form.notes,
         payment_proof_path: paymentProofPath,
@@ -153,28 +163,77 @@ export default function Checkout() {
           <div className="bg-white rounded-xl border border-gray-100 p-4 md:p-6 space-y-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Shipping address
+                Full name
+              </label>
+              <input
+                required
+                minLength={2}
+                value={form.shipping_name}
+                onChange={update("shipping_name")}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                placeholder="Recipient name"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Address line
               </label>
               <textarea
                 required
                 minLength={5}
-                rows={3}
+                rows={2}
                 value={form.shipping_address}
                 onChange={update("shipping_address")}
                 className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                placeholder="House no, street, city, pincode"
+                placeholder="House no, street, landmark"
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-              <input
-                required
-                minLength={8}
-                value={form.phone}
-                onChange={update("phone")}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                placeholder="+919876543210"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
+                <input
+                  required
+                  minLength={2}
+                  value={form.shipping_city}
+                  onChange={update("shipping_city")}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">State</label>
+                <input
+                  required
+                  minLength={2}
+                  value={form.shipping_state}
+                  onChange={update("shipping_state")}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Pincode</label>
+                <input
+                  required
+                  pattern="\d{6}"
+                  maxLength={6}
+                  value={form.shipping_pincode}
+                  onChange={update("shipping_pincode")}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  placeholder="6-digit PIN"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                <input
+                  required
+                  minLength={8}
+                  value={form.phone}
+                  onChange={update("phone")}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  placeholder="+919876543210"
+                />
+              </div>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">

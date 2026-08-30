@@ -90,6 +90,10 @@ export const ordersApi = {
   cancel: (id) => apiClient.post(`/api/orders/${id}/cancel`),
   updateStatus: (id, status) =>
     apiClient.patch(`/api/orders/${id}/status`, { status }),
+  ship: (id) => apiClient.post(`/api/admin/orders/${id}/ship`),
+  cancelShipment: (id) =>
+    apiClient.post(`/api/admin/orders/${id}/cancel-shipment`),
+  tracking: (id) => apiClient.get(`/api/orders/${id}/tracking`),
 };
 
 export const paymentApi = {

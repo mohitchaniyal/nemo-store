@@ -22,6 +22,11 @@ const emptyForm = {
   quantity: 0,
   is_featured: false,
   category_id: "",
+  sku: "",
+  length: 20,
+  breadth: 15,
+  height: 10,
+  weight: 0.5,
   images: [{ title: "Main", image_path: "", sort_order: 0 }],
 };
 
@@ -91,6 +96,11 @@ export default function ProductsAdmin() {
       discounted_price: String(item.discounted_price ?? ""),
       category_id: String(item.category_id ?? ""),
       is_featured: !!item.is_featured,
+      sku: item.sku ?? "",
+      length: item.length ?? 20,
+      breadth: item.breadth ?? 15,
+      height: item.height ?? 10,
+      weight: item.weight ?? 0.5,
       images:
         item.images?.length > 0
           ? item.images.map((img) => ({
@@ -122,6 +132,11 @@ export default function ProductsAdmin() {
         quantity: Number(form.quantity),
         is_featured: !!form.is_featured,
         category_id: Number(form.category_id),
+        sku: (form.sku || "").trim(),
+        length: Number(form.length),
+        breadth: Number(form.breadth),
+        height: Number(form.height),
+        weight: Number(form.weight),
       };
 
       const imageRows = (form.images || [])
@@ -230,6 +245,7 @@ export default function ProductsAdmin() {
                   <th className="px-4 py-3 text-left">ID</th>
                   <th className="px-4 py-3 text-left">Image</th>
                   <th className="px-4 py-3 text-left">Title</th>
+                  <th className="px-4 py-3 text-left">SKU</th>
                   <th className="px-4 py-3 text-left">Category</th>
                   <th className="px-4 py-3 text-left">Price</th>
                   <th className="px-4 py-3 text-left">Qty</th>
@@ -254,6 +270,7 @@ export default function ProductsAdmin() {
                     <td className="px-4 py-3 font-medium text-gray-900 max-w-[160px] truncate">
                       {item.title}
                     </td>
+                    <td className="px-4 py-3 text-gray-500 font-mono text-xs">{item.sku || "—"}</td>
                     <td className="px-4 py-3 text-gray-600">{getCategoryName(item.category_id)}</td>
                     <td className="px-4 py-3">
                       <span className="text-brand-600 font-medium">₹{item.discounted_price}</span>
@@ -277,7 +294,7 @@ export default function ProductsAdmin() {
                 ))}
                 {crud.items.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-4 py-12 text-center text-gray-400">
+                    <td colSpan={8} className="px-4 py-12 text-center text-gray-400">
                       No products yet
                     </td>
                   </tr>
@@ -324,6 +341,28 @@ export default function ProductsAdmin() {
             </FormField>
             <FormField label="Sort Order">
               <Input required type="number" value={form.sort_order} onChange={updateField("sort_order")} />
+            </FormField>
+          </div>
+          <FormField label="SKU">
+            <Input
+              value={form.sku}
+              onChange={updateField("sku")}
+              placeholder={crud.editing ? "" : "Leave blank to auto-generate"}
+            />
+          </FormField>
+          <p className="text-xs text-gray-500 -mt-2">Package size sent to the courier (cm / kg)</p>
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="Length (cm)">
+              <Input required type="number" step="0.1" min="0.1" value={form.length} onChange={updateField("length")} />
+            </FormField>
+            <FormField label="Breadth (cm)">
+              <Input required type="number" step="0.1" min="0.1" value={form.breadth} onChange={updateField("breadth")} />
+            </FormField>
+            <FormField label="Height (cm)">
+              <Input required type="number" step="0.1" min="0.1" value={form.height} onChange={updateField("height")} />
+            </FormField>
+            <FormField label="Weight (kg)">
+              <Input required type="number" step="0.01" min="0.01" value={form.weight} onChange={updateField("weight")} />
             </FormField>
           </div>
           <Checkbox
