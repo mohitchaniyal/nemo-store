@@ -67,6 +67,11 @@ class ProductBase(BaseModel):
     quantity: int
     is_featured: bool
     category_id: int
+    sku: str = ""
+    length: float = Field(default=20.0, ge=0.1)
+    breadth: float = Field(default=15.0, ge=0.1)
+    height: float = Field(default=10.0, ge=0.1)
+    weight: float = Field(default=0.5, ge=0.01)
 
 
 class ProductCreate(ProductBase):
@@ -83,6 +88,11 @@ class ProductUpdate(BaseModel):
     is_featured: bool | None = None
     category_id: int | None = None
     is_active: bool | None = None
+    sku: str | None = None
+    length: float | None = Field(default=None, ge=0.1)
+    breadth: float | None = Field(default=None, ge=0.1)
+    height: float | None = Field(default=None, ge=0.1)
+    weight: float | None = Field(default=None, ge=0.01)
 
 
 class ProductRead(ProductBase):

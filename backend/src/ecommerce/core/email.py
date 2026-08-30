@@ -15,6 +15,18 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def _format_order_address(order: "OrderOut") -> str:
+    parts = [
+        getattr(order, "shipping_name", "") or "",
+        order.shipping_address or "",
+        getattr(order, "shipping_city", "") or "",
+        getattr(order, "shipping_state", "") or "",
+        getattr(order, "shipping_pincode", "") or "",
+        getattr(order, "shipping_country", "") or "",
+    ]
+    return ", ".join(p.strip() for p in parts if p and str(p).strip())
+
+
 class AsyncEmail:
     """Async SMTP helper for admin notifications."""
 
@@ -114,7 +126,7 @@ class AsyncEmail:
                 </tr>
                 <tr>
                   <td style="padding:4px 0;color:#666;vertical-align:top;">Ship to</td>
-                  <td style="padding:4px 0;">{escape(order.shipping_address)}</td>
+                  <td style="padding:4px 0;">{escape(_format_order_address(order))}</td>
                 </tr>
                 <tr>
                   <td style="padding:4px 0;color:#666;vertical-align:top;">Notes</td>
@@ -167,7 +179,7 @@ class AsyncEmail:
             f"Status: {order.status}\n"
             f"Total: ₹{order.total_amount}\n"
             f"Phone: {order.phone}\n"
-            f"Address: {order.shipping_address}\n"
+            f"Address: {_format_order_address(order)}\n"
             f"Open: {self._order_url(order.id)}\n"
         )
         try:

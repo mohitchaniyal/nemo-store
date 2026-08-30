@@ -1,4 +1,5 @@
 import logging
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import (
@@ -15,9 +16,11 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from ecommerce.apps.account.routes import account_router
+from ecommerce.apps.account.services import User
 from ecommerce.apps.catalog.routes import catalog_router
 from ecommerce.apps.commerce.routes import commerce_router
 from ecommerce.common.enums import Role
+from ecommerce.core.database import get_async_sessionmaker
 from ecommerce.core.dependencies import GetCurrentUserDep
 from ecommerce.core.data_dump import (
     MAX_DUMP_BYTES,
@@ -38,15 +41,32 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
 )
+logger = logging.getLogger("ecommerce")
 
 STATIC_ROOT = ensure_static_dirs()
 # React production build (vite outDir)
 FRONTEND_DIR = Path(__file__).resolve().parent / "frontend_dist"
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    try:
+        async with get_async_sessionmaker()() as session:
+            created = await User.ensure_admin_user(session=session)
+            if created:
+                logger.info("Admin user created (username=%s)", created.username)
+            else:
+                logger.info("Admin user already exists — skipping create")
+    except Exception:
+        logger.exception("Failed to ensure admin user on startup")
+    yield
+
+
 app = FastAPI(
     title="Ecommerce API",
     description="Ecommerce API for Everyone",
     version="0.0.1",
+    lifespan=lifespan,
 )
 
 app.add_middleware(

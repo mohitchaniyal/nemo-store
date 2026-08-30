@@ -1,4 +1,5 @@
 import re
+import uuid
 from typing import Sequence
 from sqlmodel import select, col
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -38,6 +39,15 @@ def create_slug(title: str) -> str:
     return re.sub(r"[^a-zA-Z0-9]+", "-", title).strip("-").lower()
 
 
+def _normalize_sku(sku: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9\-]+", "-", sku).strip("-")
+
+
+def _auto_sku(slug: str, product_id: int) -> str:
+    base = (slug or "sku").strip("-") or "sku"
+    return f"{base}{product_id}"
+
+
 def _sorted_images(images: list[ProductImages]) -> list[ProductImages]:
     return sorted(
         [img for img in images if img.is_active and not img.is_deleted],
@@ -62,6 +72,7 @@ def _product_to_read(product: Products) -> ProductRead:
         title=product.title,
         description=product.description,
         slug=product.slug,
+        sku=product.sku or "",
         sort_order=product.sort_order,
         actual_price=product.actual_price,
         discounted_price=product.discounted_price,
@@ -69,6 +80,10 @@ def _product_to_read(product: Products) -> ProductRead:
         is_featured=product.is_featured,
         category_id=product.category_id or 0,
         is_active=product.is_active,
+        length=product.length,
+        breadth=product.breadth,
+        height=product.height,
+        weight=product.weight,
         images=[
             ProductImageRead(
                 id=img.id,
@@ -200,7 +215,10 @@ class ProductService:
     async def create_product(session: AsyncSession, data: ProductCreate) -> ProductRead:
         payload = data.model_dump(exclude={"images"})
         slug = create_slug(data.title)
-        product = Products(**payload, slug=slug)
+        sku = _normalize_sku(payload.pop("sku", "") or "")
+        product = Products(
+            **payload, slug=slug, sku=sku or f"tmp-{uuid.uuid4().hex[:12]}"
+        )
         session.add(product)
         try:
             await session.commit()
@@ -209,8 +227,21 @@ class ProductService:
             await session.rollback()
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Product with this title/slug already exists",
+                detail="Product with this title, slug, or SKU already exists",
             )
+
+        if not sku:
+            product.sku = _auto_sku(slug, product.id)
+            session.add(product)
+            try:
+                await session.commit()
+                await session.refresh(product)
+            except IntegrityError:
+                await session.rollback()
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Product with this SKU already exists",
+                )
 
         if data.images:
             await ProductService._add_images(session, product, data.images)
@@ -272,6 +303,14 @@ class ProductService:
         update_data = data.model_dump(exclude_unset=True)
         if "title" in update_data:
             update_data["slug"] = create_slug(update_data["title"])
+        if "sku" in update_data:
+            sku = _normalize_sku(update_data["sku"] or "")
+            if not sku:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="SKU cannot be empty",
+                )
+            update_data["sku"] = sku
 
         for key, value in update_data.items():
             setattr(product, key, value)
@@ -283,7 +322,7 @@ class ProductService:
             await session.rollback()
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Product with this title/slug already exists",
+                detail="Product with this title, slug, or SKU already exists",
             )
 
         product = await _load_product(session, product_id)

@@ -23,6 +23,18 @@ class Settings(BaseSettings):
     ADMIN_PHONE: str
     ADMIN_EMAIL: str
     GDRIVE_CREADS: str = "{}"
+    VELOCITY_USERNAME: str = ""
+    VELOCITY_PASSWORD: str = ""
+    VELOCITY_WAREHOUSE_ID: str = ""
+    VELOCITY_PICKUP_LOCATION: str = ""
+    # dry_run = mock shipments (no real AWB). live = call Velocity API.
+    VELOCITY_MODE: str = "dry_run"
+    VELOCITY_BASE_URL: str = "https://shazam.velocity.in"
+    VELOCITY_DEFAULT_WEIGHT_KG: float = 0.5
+    VELOCITY_DEFAULT_LENGTH_CM: float = 20.0
+    VELOCITY_DEFAULT_BREADTH_CM: float = 15.0
+    VELOCITY_DEFAULT_HEIGHT_CM: float = 10.0
+    VELOCITY_ORIGIN_PINCODE: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8"

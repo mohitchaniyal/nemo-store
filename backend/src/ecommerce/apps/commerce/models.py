@@ -29,9 +29,21 @@ class Order(BaseModel, table=True):
     status: OrderStatus = Field(default=OrderStatus.PLACED)
     total_amount: Decimal = Field(default=0)
     shipping_address: str = Field(default="")
+    shipping_name: str = Field(default="")
+    shipping_city: str = Field(default="")
+    shipping_state: str = Field(default="")
+    shipping_pincode: str = Field(default="")
+    shipping_country: str = Field(default="India")
     phone: str = Field(default="")
     notes: str = Field(default="")
     payment_proof_path: str = Field(default="")
+    # Velocity Shipping
+    velocity_order_id: str = Field(default="")
+    velocity_shipment_id: str = Field(default="")
+    awb_code: str = Field(default="")
+    courier_name: str = Field(default="")
+    label_url: str = Field(default="")
+    track_url: str = Field(default="")
     items: list["OrderItem"] = Relationship(back_populates="order")
 
 

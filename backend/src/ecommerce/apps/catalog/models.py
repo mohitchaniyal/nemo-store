@@ -24,11 +24,17 @@ class Products(BaseModel, table=True):
     title: TITLE_CONSTRAINT
     description: str
     slug: str = Field(unique=True, index=True)
+    sku: str = Field(default="", unique=True, index=True)
     sort_order: int
     actual_price: Decimal
     discounted_price: Decimal
     quantity: int
     is_featured: bool
+    # Package dimensions for Velocity (cm / kg)
+    length: float = Field(default=20.0)
+    breadth: float = Field(default=15.0)
+    height: float = Field(default=10.0)
+    weight: float = Field(default=0.5)
     category_id: int | None = Field(default=None, foreign_key="categories.id")
     category: Optional[Categories] = Relationship(back_populates="products")
     images: list["ProductImages"] = Relationship(back_populates="product")

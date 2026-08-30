@@ -63,6 +63,34 @@ class User:
         return user
 
     @staticmethod
+    async def ensure_admin_user(*, session) -> Users | None:
+        """Create the configured admin user if username/email are not taken."""
+        settings = get_settings()
+        username = settings.ADMIN_USERNAME.strip().lower()
+        email = settings.ADMIN_EMAIL.strip().lower()
+
+        existing = (
+            await session.exec(
+                select(Users).where(
+                    (Users.username == username) | (Users.email == email)
+                )
+            )
+        ).first()
+        if existing:
+            return None
+
+        return await User.create_user(
+            session=session,
+            firstname=settings.ADMIN_FIRSTNAME.strip(),
+            lastname=settings.ADMIN_LASTNAME.strip(),
+            email=email,
+            password=settings.ADMIN_PASSWORD.strip(),
+            phone=settings.ADMIN_PHONE.strip(),
+            username=username,
+            role=Role.Admin,
+        )
+
+    @staticmethod
     async def raise_409_on_email_exist(*, session, email: str):
         statement = select(Users).where(Users.email == email)
         user = await session.exec(statement)

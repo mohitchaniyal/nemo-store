@@ -50,7 +50,12 @@ class WishlistItemOut(BaseModel):
 
 
 class OrderCreate(BaseModel):
+    shipping_name: str = Field(min_length=2, max_length=100)
     shipping_address: str = Field(min_length=5, max_length=500)
+    shipping_city: str = Field(min_length=2, max_length=100)
+    shipping_state: str = Field(min_length=2, max_length=100)
+    shipping_pincode: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    shipping_country: str = Field(default="India", max_length=60)
     phone: str = Field(min_length=8, max_length=20)
     notes: str = Field(default="", max_length=500)
     payment_proof_path: str = Field(min_length=1, max_length=500)
@@ -71,9 +76,20 @@ class OrderOut(BaseModel):
     status: OrderStatus
     total_amount: Price
     shipping_address: str
+    shipping_name: str = ""
+    shipping_city: str = ""
+    shipping_state: str = ""
+    shipping_pincode: str = ""
+    shipping_country: str = "India"
     phone: str
     notes: str
     payment_proof_path: str = ""
+    velocity_order_id: str = ""
+    velocity_shipment_id: str = ""
+    awb_code: str = ""
+    courier_name: str = ""
+    label_url: str = ""
+    track_url: str = ""
     created_at: datetime
     items: list[OrderItemOut] = []
     user_id: int | None = None
@@ -82,6 +98,11 @@ class OrderOut(BaseModel):
 
 class OrderStatusUpdate(BaseModel):
     status: OrderStatus
+
+
+class ServiceabilityIn(BaseModel):
+    pincode: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    payment_mode: str = Field(default="prepaid")
 
 
 class PaymentSettingsOut(BaseModel):

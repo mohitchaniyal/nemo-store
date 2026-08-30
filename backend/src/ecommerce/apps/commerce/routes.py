@@ -16,6 +16,7 @@ from .schemas import (
     OrderStatusUpdate,
     PaymentSettingsOut,
     PaymentSettingsUpdate,
+    ServiceabilityIn,
     SiteSettingsOut,
     SiteSettingsUpdate,
 )
@@ -26,6 +27,9 @@ from .services import (
     PaymentSettingsService,
     SiteSettingsService,
 )
+from ecommerce.core.config import get_settings
+from ecommerce.core.velocity import VelocityError, get_velocity_client
+
 
 commerce_router = APIRouter(tags=["Commerce"])
 
@@ -172,6 +176,55 @@ async def update_order_status(
     order_id: int, data: OrderStatusUpdate, session: AsyncSessionDep
 ):
     return await OrderService.update_status(session, order_id, data)
+
+
+@commerce_router.post(
+    "/admin/orders/{order_id}/ship",
+    response_model=OrderOut,
+    dependencies=[Depends(require_admin)],
+)
+async def ship_order(order_id: int, session: AsyncSessionDep):
+    """Create Velocity forward shipment (AWB). Courier is auto-assigned by Velocity."""
+    return await OrderService.ship_order(session, order_id)
+
+
+@commerce_router.post(
+    "/admin/orders/{order_id}/cancel-shipment",
+    response_model=OrderOut,
+    dependencies=[Depends(require_admin)],
+)
+async def cancel_order_shipment(order_id: int, session: AsyncSessionDep):
+    return await OrderService.cancel_shipment(session, order_id)
+
+
+@commerce_router.get("/orders/{order_id}/tracking")
+async def track_order(
+    order_id: int, session: AsyncSessionDep, user: GetCurrentUserDep
+):
+    return await OrderService.track_order(
+        session, user.id, order_id, is_admin=user.role == Role.Admin
+    )
+
+
+@commerce_router.post("/shipping/serviceability")
+async def check_serviceability(data: ServiceabilityIn, user: GetCurrentUserDep):
+    settings = get_settings()
+    origin = (settings.VELOCITY_ORIGIN_PINCODE or "").strip()
+    if not origin:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="VELOCITY_ORIGIN_PINCODE is not configured",
+        )
+    try:
+        return await get_velocity_client().check_serviceability(
+            from_pincode=origin,
+            to_pincode=data.pincode,
+            payment_mode=data.payment_mode or "prepaid",
+        )
+    except VelocityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail=exc.message
+        ) from exc
 
 
 # --- Payment settings (manual barcode / QR) ---
