@@ -101,6 +101,7 @@ export default function PaymentAdmin() {
         >
           <ImageUpload
             label="Payment barcode / QR"
+            kind="payments"
             value={form.barcode_image_path}
             onChange={(path) => {
               setForm((f) => ({ ...f, barcode_image_path: path }));

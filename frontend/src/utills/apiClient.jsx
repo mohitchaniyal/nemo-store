@@ -95,17 +95,19 @@ export const getImageUrl = (url) => {
   return `${apiOrigin}${path}`;
 };
 
-export async function uploadImage(file) {
+export async function uploadImage(file, kind = "products") {
   const form = new FormData();
   form.append("file", file);
-  return apiClient.post("/api/admin/upload-image", form);
+  const q = encodeURIComponent(kind);
+  return apiClient.post(`/api/admin/upload-image?kind=${q}`, form);
 }
 
 /** Authenticated user upload (payment screenshots, etc.). */
-export async function uploadUserImage(file) {
+export async function uploadUserImage(file, kind = "payment-proofs") {
   const form = new FormData();
   form.append("file", file);
-  return apiClient.post("/api/upload-image", form);
+  const q = encodeURIComponent(kind);
+  return apiClient.post(`/api/upload-image?kind=${q}`, form);
 }
 
 export default apiClient;

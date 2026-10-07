@@ -3,9 +3,15 @@ import { getImageUrl, uploadImage } from "../../utills/apiClient";
 
 /**
  * Image upload control for admin forms.
- * Stores the public path (/static/uploads/...) in `value`.
+ * Stores the public path (/static/<kind>/...) in `value`.
  */
-export default function ImageUpload({ value, onChange, label = "Image", required = false }) {
+export default function ImageUpload({
+  value,
+  onChange,
+  label = "Image",
+  required = false,
+  kind = "products",
+}) {
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -16,7 +22,7 @@ export default function ImageUpload({ value, onChange, label = "Image", required
     setError("");
     setUploading(true);
     try {
-      const result = await uploadImage(file);
+      const result = await uploadImage(file, kind);
       onChange(result.path);
     } catch (err) {
       setError(err.message || "Upload failed");
