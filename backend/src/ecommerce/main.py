@@ -31,8 +31,9 @@ from ecommerce.core.data_dump import (
 from ecommerce.core.static_files import (
     ALLOWED_EXTENSIONS,
     MAX_UPLOAD_BYTES,
-    UPLOADS_DIR,
     ensure_static_dirs,
+    kind_dir,
+    normalize_kind,
     public_static_path,
     sanitize_filename,
 )
@@ -106,9 +107,17 @@ def health():
 app.frontend("/", directory=FRONTEND_DIR)
 
 
-async def _save_uploaded_image(request: Request, file: UploadFile) -> dict:
-    """Save an image under static/uploads and return its public path."""
+async def _save_uploaded_image(
+    request: Request, file: UploadFile, kind: str = "uploads"
+) -> dict:
+    """Save an image under static/<kind>/ and return its public path."""
     ensure_static_dirs()
+    try:
+        folder = normalize_kind(kind)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+        ) from exc
 
     original = file.filename or "upload.bin"
     ext = Path(original).suffix.lower()
@@ -130,15 +139,18 @@ async def _save_uploaded_image(request: Request, file: UploadFile) -> dict:
         )
 
     filename = sanitize_filename(original)
-    dest = UPLOADS_DIR / filename
+    dest_dir = kind_dir(folder)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / filename
     dest.write_bytes(data)
 
-    path = public_static_path(f"uploads/{filename}")
+    path = public_static_path(f"{folder}/{filename}")
     base = str(request.base_url).rstrip("/")
     return {
         "path": path,
         "url": f"{base}{path}",
         "filename": filename,
+        "kind": folder,
     }
 
 
@@ -147,18 +159,23 @@ async def upload_image_authenticated(
     request: Request,
     user: GetCurrentUserDep,
     file: UploadFile = File(...),
+    kind: str = "payment-proofs",
 ):
     """Any logged-in user can upload images (e.g. payment screenshots)."""
-    return await _save_uploaded_image(request, file)
+    return await _save_uploaded_image(request, file, kind=kind)
 
 
 @app.post(
     "/api/admin/upload-image",
     dependencies=[Depends(require_admin)],
 )
-async def upload_image(request: Request, file: UploadFile = File(...)):
-    """Save an image under static/uploads and return its public path."""
-    return await _save_uploaded_image(request, file)
+async def upload_image(
+    request: Request,
+    file: UploadFile = File(...),
+    kind: str = "products",
+):
+    """Save an image under static/<kind>/ and return its public path."""
+    return await _save_uploaded_image(request, file, kind=kind)
 
 
 @app.get("/api/admin/dump-data", dependencies=[Depends(require_admin)])

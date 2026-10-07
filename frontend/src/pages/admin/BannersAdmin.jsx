@@ -181,6 +181,7 @@ export default function BannersAdmin() {
           </FormField>
           <ImageUpload
             label="Image"
+            kind="banners"
             required
             value={form.image_path}
             onChange={(path) => crud.setForm((f) => ({ ...f, image_path: path }))}

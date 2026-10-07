@@ -417,6 +417,7 @@ export default function ProductsAdmin() {
                   </div>
                   <ImageUpload
                     label="Image"
+                    kind="products"
                     value={img.image_path}
                     onChange={(path) => updateImageField(idx, "image_path", path)}
                   />

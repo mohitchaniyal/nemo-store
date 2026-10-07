@@ -177,6 +177,7 @@ export default function CategoriesAdmin() {
           </FormField>
           <ImageUpload
             label="Image"
+            kind="categories"
             required
             value={form.image_path}
             onChange={(path) => crud.setForm((f) => ({ ...f, image_path: path }))}
